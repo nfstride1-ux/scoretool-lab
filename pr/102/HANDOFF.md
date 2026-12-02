@@ -4,10 +4,13 @@ Read this file first, then [PROJECT_RULES.md](PROJECT_RULES.md).
 
 Before you stop, add a signed entry in Australia/Perth time. Say who you are, what is done, what is half-done, what is next, and any decision. Sign with one tag: `[Claude]` `[ChatGPT]` `[OpenAI]` `[Jarvis]` `[Grok Bot]` `[Cursor]`.
 
-## 2 Dec 2026, 12:11 AWST — [Jarvis]
+## 2 Dec 2026, 13:35 AWST — [Jarvis]
 
-- Who: Jarvis (executor). Stacked on PR #98 (league-templates). Cache `v2026-12-02-1216-ifaascore` (replaces 1211 / accidental 1212-auto). IFAA Scorecard and the /test/ copy of league scoring follow the saved stay-until-Next Score Sheet rule: stay on the archer after the last arrow until Next; Next goes to the next archer; Next after the last archer goes back to the Score Sheet (Back, Finished, Add Scores; no Delete score). Solo /test/ leagues hide the Just me face while held so Next is on screen. Lingkana.js and lkflow.js were not edited. Must merge after #98, then rebase onto main. Not merged; needs Nathe's own go for this PR.
+- Who: Jarvis (executor). PR #102 rebased onto updated #98 (`v2026-12-02-1333-lkclone`). Cache `v2026-12-02-1335-ifaascore`. IFAA and /test/ league stay-until-Next is unchanged. Merge after #98, then rebase onto main. Not merged; needs Nathe's own go for this PR.
 
+## 2 Dec 2026, 13:33 AWST — [Jarvis]
+
+- Who: Jarvis (executor). PR #98 cache `v2026-12-02-1333-lkclone`. Template league screens now reuse Lingkana's own home, Score tonight, Event Registration, Review Scoresheets, Registered Archers, Prize Pot and About. Admin settings and the league code sit inside About, not as extra cards on home. Creator is the admin and sets the scoring passcode; joiners are not admins. Lingkana behaviour and data stay the same when no template is open (gated paths only). Stay-until-Next scoring, Lancaster 11 to 6, ABA/IFAA I'm shooting too, and separate league cards are kept. Side-by-side shots in /workspace/st-coach-league/pr98-lkclone/; click pass 36/36 clone + 253/253 leaguetpl at 390 and 1280. Not merged; needs Nathe's own "go 98". After this lands, rebase #102 on top.
 ## 2 Dec 2026, 11:48 AWST — [Jarvis]
 
 - Who: Jarvis (executor). Stacked on PR #98 (league-templates). Cache `v2026-12-02-1148-ifaascore`. IFAA Scorecard and the /test/ copy of league scoring now follow the saved stay-until-Next Score Sheet rule (t1302u): stay on the archer after the last arrow until Next; Next goes to the next archer; Next after the last archer goes back to the Score Sheet; no auto-advance and no wrap. Lingkana.js and lkflow.js were not edited. Must merge after #98, then rebase onto main. Not merged; needs Nathe's own go for this PR.
