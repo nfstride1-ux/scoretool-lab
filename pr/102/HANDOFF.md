@@ -6,7 +6,7 @@ Before you stop, add a signed entry in Australia/Perth time. Say who you are, wh
 
 ## 2 Dec 2026, 12:11 AWST — [Jarvis]
 
-- Who: Jarvis (executor). Stacked on PR #98 (league-templates). Cache `v2026-12-02-1213-ifaascore` (replaces 1211 / accidental 1212-auto). IFAA Scorecard and the /test/ copy of league scoring follow the saved stay-until-Next Score Sheet rule: stay on the archer after the last arrow until Next; Next goes to the next archer; Next after the last archer goes back to the Score Sheet (Back, Finished, Add Scores; no Delete score). Solo /test/ leagues hide the Just me face while held so Next is on screen. Lingkana.js and lkflow.js were not edited. Must merge after #98, then rebase onto main. Not merged; needs Nathe's own go for this PR.
+- Who: Jarvis (executor). Stacked on PR #98 (league-templates). Cache `v2026-12-02-1216-ifaascore` (replaces 1211 / accidental 1212-auto). IFAA Scorecard and the /test/ copy of league scoring follow the saved stay-until-Next Score Sheet rule: stay on the archer after the last arrow until Next; Next goes to the next archer; Next after the last archer goes back to the Score Sheet (Back, Finished, Add Scores; no Delete score). Solo /test/ leagues hide the Just me face while held so Next is on screen. Lingkana.js and lkflow.js were not edited. Must merge after #98, then rebase onto main. Not merged; needs Nathe's own go for this PR.
 
 ## 2 Dec 2026, 11:48 AWST — [Jarvis]
 
