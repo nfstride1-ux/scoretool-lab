@@ -4,13 +4,28 @@ Read this file first, then [PROJECT_RULES.md](PROJECT_RULES.md).
 
 Before you stop, add a signed entry in Australia/Perth time. Say who you are, what is done, what is half-done, what is next, and any decision. Sign with one tag: `[Claude]` `[ChatGPT]` `[OpenAI]` `[Jarvis]` `[Grok Bot]` `[Cursor]`.
 
-## 2 Dec 2026, 11:16 AWST — [Grok Bot]
+## 2 Dec 2026, 11:30 AWST — [Grok Bot]
 
 - Who: Grok Bot, for Jarvis. Nathe t1309u / pt1309u.
-- Done: Branch `cursor/matchplay-target-indoor`, cache `v2026-12-02-1116-mponly`. Casual match play (the setup block "Match play after the shoot" plus "Head-to-head or match night", and the finished-shoot "Do match play?" offer) shows only for Target and Indoor. Hidden for Field, Clout, 3D and ABA. Switching discipline off Target or Indoor clears the setup draft flag (`D.mp=false`); `csCreate` / `csMpStart` / `csMpSetup(on)` also refuse those disciplines. Already-saved shoots are not wiped: if a Field/Clout/3D/ABA shoot already has match play on, the card still opens that ladder and the saved flag stays. Lingkana, PR #1 and the #98 / #99 worktrees were not touched. /test/ copy not changed.
-- This PR is off current main (`2f8d250`) and is separate from PR #99 (clout). It may need a rebase alongside #99.
-- Tests: tools/mponly_test.py 38/38 at 390 and 1280 (real clicks, every discipline, switching back and forth, leftover data kept). Screenshots in `/workspace/st-mponly-shots`. tools/casual3d_test.py updated so 3D no longer expects a ladder.
-- Half-done: lab preview push and PR open in this same pass. Preview only — do not merge until Nathe says "go N" or "go live N".
+- Done: Rebased PR #101 (`cursor/matchplay-target-indoor`) onto main after #99 and #100 landed (merge SHA 261c484). Fresh cache `v2026-12-02-1130-mponly`. Match play still shows only for Target and Indoor; hidden for Field, Clout, 3D and ABA. Draft flag clears when switching away; already-saved shoots are not wiped. Clout per-archer distances from #99 are kept. Lingkana and PR #1 were not touched. /test/ copy not changed in this PR.
+- Tests: tools/mponly_test.py re-run at 390 and 1280 after the rebase. Preview only — do not merge until Nathe says "go 101" or "go live 101".
+- Half-done: push the rebased branch, republish lab preview pr/101, do not merge.
+
+## 2 Dec 2026, 11:24 AWST — [Grok Bot]
+
+- Who: Grok Bot, for Jarvis. Nathe "go99" (t1314u) and t1315u (each casual clout archer gets their own distance).
+- Done: Merged origin/main (#100 ABA event filter, d5da2dd) into `cursor/clout-scoring`. Fresh cache `v2026-12-02-1124-clout`. Added per-archer clout distance (180/165/145/125/100 m) on casual setup; the Score Sheet and Score End show that archer's distance. Scoring is unchanged (6 ends of 6, 10–1 and M, no face). Existing saved shoots without `cs.cm` keep the shoot's round distance. Lingkana, PR #1, #98, #96, #97 and #101 were not merged. /test/ copy not changed in this PR beyond what #100 already landed.
+- Tests: tools/clout_test.py 58/58 at 390 and 1280 after the rebase onto #100 and the per-archer distance option. Screenshots in /workspace/st-clout-shots.
+- Half-done: merge only #99 after tests pass, then live Pages verify, then rebase #101 (do not merge #101).
+- Decision: Nathe said "go99"; t1315u was added to this PR before merge because #99 was still open.
+
+## 2 Dec 2026, 11:14 AWST — [Grok Bot]
+
+- Who: Grok Bot.
+- Done: ABA Pick event on Just me and casual ABA shoots now lists only ABA calendar events (`org_id` or `org_group` is `aba`, the same tag archerycalendars.com uses). Indoor/Target events such as GAC Wednesday Evening Indoor, Lingkana League and BAC Wednesday Club Shoot no longer appear. Linking a finished ABA round to My events uses the same filter. Cache `v2026-12-02-1114-abaevents`. The events.json feed already includes `org_id` / `org_group`, so the calendar repo was not changed. Lingkana data, passcode and scoring were not touched. PR #1 was not touched.
+- Tests: tools/abaev_test.py 26/26 at 390 and 1280 (Chromium). On 2026-12-02 the list is empty of ABA events (correct); on 2026-12-05 it shows IFAA WA State Titles – Peel Archers, ABA / 3D – Playford District Field Archers, and Club Invitational – Shellharbour Field Archers. Screenshots in /workspace/st-abaev-shots.
+- Half-done: preview only — do not merge until Nathe says "go live N".
+- Decision: none.
 
 ## 1 Dec 2026, 21:57 AWST — [Jarvis]
 
