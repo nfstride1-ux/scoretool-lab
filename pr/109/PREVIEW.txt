@@ -1,0 +1,2 @@
+ScoreTool PR #109 preview (lk-sync-race, needs-sending mid-send fix). Preview only, not live.
+Cache v2026-12-03-0344-lksyncrace.
