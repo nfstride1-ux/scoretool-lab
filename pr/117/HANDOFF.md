@@ -7,14 +7,24 @@ Before you stop, add a signed entry in Australia/Perth time. Say who you are, wh
 
 
 
-
 ## 6 Dec 2026, 06:25 AWST — [Grok Bot]
 
-- Who: Grok Bot, for Jarvis. Nathe t1407u (JAC-55): "add a shareable score card to IFAA, make it look like the working ABA shared score card". Preview only, do not merge. Cache `v2026-12-06-0640-ifaashare`.
+- Who: Grok Bot, for Jarvis. Nathe t1407u (JAC-55): "add a shareable score card to IFAA, make it look like the working ABA shared score card". Preview only, do not merge. Cache `v2026-12-06-0633-ifaashare` (rebased onto main after PR #116 / `v2026-12-06-0624-sightact`).
 - Done: new `ifaashare.js` draws one PNG per archer in the same style as the ABA share sheet in `share.js` (dark background, gold ScoreTool and band, name and date, bordered target columns with arrows, target score in large gold when it is the maximum, running total, gold column totals, unit totals, X count where the round has X's, ROUND TOTAL). Works for every IFAA round (Field, Hunter, Expert, units, Animal, 3-D, International, Flint, Indoor). It shares through the same `shareCanvas()` as every other sheet. A **Share sheet** button sits at the top of each archer's card on the IFAA Score Sheet, and per archer on the Day complete card. `ifaa.js` changed only to add those buttons and their click handler.
-- Not touched: `share.js`, the ABA sheet (checked pixel-identical to the old build), any saved card, any score or calculation. Sight marks table (another worker's PR) not touched.
+- Not touched: `share.js`, the ABA sheet (checked pixel-identical to the old build), any saved card, any score or calculation. Sight marks table is unchanged here; this branch now sits on top of #116 (Actual column).
 - Tests: `tools/ifaa_share_test.py` (390 and 1280): every number drawn is compared, in order, with the rules recomputed independently from the arrows for all 12 IFAA rounds; saved Peel, Lingkana and an older IFAA card are byte-identical after.
 - Decision: Nathe t1395u still stands, layout and code only. Preview only until he says go.
+
+## 6 Dec 2026, 06:24 AWST — [Grok Bot]
+
+- Who: Grok Bot, for Jarvis. Nathe t1408u (JAC-56): "Instead of horizontal. Make that the actual setting. Sometimes they are wrong."
+- Done: Preview only, do not merge. Cache `v2026-12-06-0624-sightact`. Branch `sight-actual`.
+  - In Setups & sight marks the Horizontal column is now **Actual (what worked)**. Type the setting that really worked when the vertical / estimated mark was off.
+  - Where an Actual is typed, that is the value shown on the scoring-screen sight hint, on the printed sight card, and the value Estimate other marks uses (in preference to Vertical).
+  - Existing stored Horizontal values (`h`) are left in storage and are not shown. Actual is stored in a new `act` field. Saved scores are not touched. The Yards / Metres switch still carries Actual (and the hidden Horizontal) for every distance.
+- Tests: tools/sight_actual_test.py 35/35 at 390 and 1280 (scratch profile: type Actual, reload, switch yards/metres, estimate prefers Actual, scoring hint, print card; existing marks including hidden h and all scores byte-identical). tools/sight_yards_test.py 46/46. tools/sight_allyards_test.py 41/41. tools/safety_smoke_test.py 16/16. tools/privacy_scan.py pass. Screenshot /workspace/st-actual/390-actual.png.
+- Half-done: push, open a PR, publish the lab preview. Do not merge.
+- Decision: Nathe t1408u. Preview only until he says go.
 
 ## 5 Dec 2026, 14:30 AWST — [Grok Bot]
 
