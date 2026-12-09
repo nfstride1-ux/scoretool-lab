@@ -66,11 +66,11 @@ function nightRows(archers,k){var rows=archers.filter(function(a){return a.W[k]}
 var SHOOTUP_CUT=0;
 function seedsFrom(rows,cap,absent){cap=cap||0;absent=absent||[];var el=rows.filter(function(r){return absent.indexOf(r.id)<0});var n=cap?Math.min(cap,el.length):el.length;return{seeds:el.slice(0,n).map(function(r){return r.id}),cutTie:el.length>n&&n>0&&el[n-1].rk==el[n].rk}}
 /* ---------- shoot-up match (Lancaster Classic 12.5-12.11) ---------- */
-var PER=3,ENDS=4,CALLS=4,KEYS=['12','11','10','9','8','7','6','M'];
+var PER=3,ENDS=3,CALLS_E12=1,CALLS_E3=3,KEYS=['12','11','10','9','8','7','6','M'];
 function aval(a){return a=='12'?12:a=='M'?0:(+a||0)}
 function blankSide(){return{e:[],c:[],so:[],soc:[]}}
 function blankMatch(){return{lo:blankSide(),hi:blankSide(),ctc:null}}
-function flat(s){return[].concat.apply([],s.e)}
+function flat(s){return[].concat.apply([],(s.e||[]).slice(0,ENDS))}
 function sum(L){return L.reduce(function(t,a){return t+aval(a)},0)}
 function callsUsed(s){return[].concat.apply([],s.c).filter(Boolean).length}
 function elevens(s){return flat(s).filter(function(a){return a=='11'}).length}
@@ -78,15 +78,16 @@ function evalMatch(m){var fa=flat(m.lo),fb=flat(m.hi),r={ta:sum(fa)+0,tb:sum(fb)
  r.endsDone=Math.min(Math.floor(r.na/PER),Math.floor(r.nb/PER));
  if(r.na<PER*ENDS||r.nb<PER*ENDS)return r;
  if(r.ta!=r.tb){r.winner=r.ta>r.tb?'lo':'hi';r.phase='done';r.how='score';return r}
- r.phase='so';
- for(var k=0;k<2;k++){var a=m.lo.so[k],b=m.hi.so[k];r.soK=k;if(a==null||b==null)return r;
-  if(aval(a)!=aval(b)){r.winner=aval(a)>aval(b)?'lo':'hi';r.phase='done';r.how='so'+(k+1);return r}}
- r.soK=2;r.phase='ctc';if(m.ctc=='lo'||m.ctc=='hi'){r.winner=m.ctc;r.phase='done';r.how='ctc'}return r}
-function canCall(m,side,stage,k){return stage=='ends'?callsUsed(m[side])<CALLS:k<2}
+ r.phase='ctc';if(m.ctc=='lo'||m.ctc=='hi'){r.winner=m.ctc;r.phase='done';r.how='ctc'}return r}
+/* Lingkana night 7 (Nate Evans): ends 1 and 2 allow one 12 call each; end 3 allows a 12 call on every arrow. */
+function callsInEnd(s,k){return ((s.c||[])[k]||[]).filter(Boolean).length}
+function callLimit(k){return k>=2?CALLS_E3:CALLS_E12}
+function canCall(m,side,stage,k){return stage=='ends'&&k>=0&&k<ENDS&&callsInEnd(m[side],k)<callLimit(k)}
+function maxMatch(){var t=0;for(var k=0;k<ENDS;k++)t+=callLimit(k)*12+11*(PER-callLimit(k));return t}
 function addArrow(m,side,stage,k,key,called){if(KEYS.indexOf(key)<0)return'bad key';if(side!='lo'&&side!='hi')return'bad side';
  var s=m[side],o=m[side=='lo'?'hi':'lo'],r=evalMatch(m);called=!!called;
  if(r.winner)return'match over';if(key=='12'&&!called)return'12 must be called first';
- if(called&&!canCall(m,side,stage,k))return'no 12 calls left';
+ if(called&&!canCall(m,side,stage,k))return k>=2?'no 12 calls left':'only one 12 call in end '+(k+1);
  if(stage=='ends'){if(r.phase!='ends')return'regulation over';if(!(k>=0&&k<ENDS))return'bad end';
   var have=flat(s).length;if(have<k*PER)return'earlier end not finished';if(have>=(k+1)*PER)return'end full';
   if(flat(o).length<k*PER)return'other archer behind';
@@ -115,7 +116,7 @@ function simMatch(m,rng){var g=0;rng=rng||Math.random;
   else if(r.phase=='ctc')m.ctc=rng()<.5?'lo':'hi'}
  return evalMatch(m)}
 var API={NIGHTS:NIGHTS,NIGHT7:NIGHT7,DATA:DATA,REAL:REAL,makeLeague:makeLeague,pickBest:pickBest,ladderRows:ladderRows,nightRows:nightRows,seedsFrom:seedsFrom,SHOOTUP_CUT:SHOOTUP_CUT,
- PER:PER,ENDS:ENDS,CALLS:CALLS,KEYS:KEYS,aval:aval,flat:flat,sum:sum,callsUsed:callsUsed,elevens:elevens,blankMatch:blankMatch,evalMatch:evalMatch,canCall:canCall,addArrow:addArrow,undoArrow:undoArrow,
+ PER:PER,ENDS:ENDS,callLimit:callLimit,maxMatch:maxMatch,KEYS:KEYS,aval:aval,flat:flat,sum:sum,callsUsed:callsUsed,elevens:elevens,callsInEnd:callsInEnd,blankMatch:blankMatch,evalMatch:evalMatch,canCall:canCall,addArrow:addArrow,undoArrow:undoArrow,
  buildLadder:buildLadder,placings:placings,curMatch:curMatch,simMatch:simMatch,rngOf:rngOf};
 if(typeof module!='undefined'&&module.exports)module.exports=API;else root.LKT=API;
 })(this);

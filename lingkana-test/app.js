@@ -49,14 +49,14 @@ function ladderHTML(){var L=lg(),rows=L.rows,S=E.seedsFrom(rows,cutNow(),st.abse
  +(ties.length?'<p class="lkt-warn">Tied ranks'+(cutNow()?' inside the top '+n:'')+' ('+ties.map(function(r){return h(r.nm)+' ='+r.rk}).join(', ')+'). For seeding, the test page puts them in name order. On the night a closest-to-centre arrow would split them.</p>':'')
  +'<p class="small muted">No minimum nights. The total is the best 4 scores from the nights shot (or all of them if fewer than four). Shaded = counts, struck through = dropped, — = missed (not a zero). Rank is by total, then 11s on the counting scores, then 10s. '+(cutNow()?'The shoot-up is the top '+cutNow()+'.':'Everyone who shoots on Night 7 is in the shoot-up, seeded by this ladder.')+'</p></div>'}
 /* ---------- night 7 ---------- */
-function rulesHTML(){return'<details class="card" id="lkt-rules"'+(st.open.rules?' open':'')+'><summary><b>Shoot-up rules used</b> <span class="muted small">· Lancaster Archery Classic 2027, ch. 12</span></summary><ul class="tight small">'
+function rulesHTML(){return'<details class="card" id="lkt-rules"'+(st.open.rules?' open':'')+'><summary><b>Shoot-up rules used</b> <span class="muted small">· Lingkana night 7 rules (Nate Evans)</span></summary><ul class="tight small">'
  +'<li>Ladder: the lowest seed shoots the next lowest, the winner moves up to the next seed, and so on up to #1 in the final.</li>'+'<li>'+(cutNow()?'Only the top '+cutNow()+' from the League Ladder are in the shoot-up.':'Everyone who shoots on night 7 is in the shoot-up (no top-12 cut this time). Untick anyone who does not turn up under "Who is shooting night 7".')+'</li>'
- +'<li>Each match: 4 ends of 3 arrows, highest total wins. X = 11. Max 132, or 136 with 12s.</li>'
- +'<li>12 ring: the small white dot at six o\'clock between the 8 and 7. It only scores 12 if you tap Call 12 before the arrow. Up to 4 calls a match (up to 3 in one end). A called arrow that misses the dot scores the ring it hits and the call is used. A dot hit that was not called scores the ring it sits in.</li>'
- +'<li>Tie after 4 ends: shoot-off. Arrow 1 for score, then arrow 2 for score if still tied (12 can be called on both, even after 4 calls). Still tied: arrow 3 is closest to the centre of the 11. There is no 11s count-back in the shoot-up.</li>'
- +'<li>Time (main range style): 90 seconds an end, 3 arrows, no alternating. On a stage it is 30 seconds an arrow, alternating.</li>'
+ +'<li>Each match: 3 ends of 3 arrows, highest total wins. X = 11. Max '+E.maxMatch()+'.</li>'
+ +'<li>12 ring: the small white dot at six o\'clock between the 8 and 7. It only scores 12 if you tap Call 12 before the arrow. Ends 1 and 2: one 12 call per end. End 3: a 12 call on every arrow (all 3) if you want. A called arrow that misses the dot scores the ring it hits and the call is used. A dot hit that was not called scores the ring it sits in.</li>'
+ +'<li>Tie after 3 ends: one arrow each, closest to the X (centre) wins. No scored shoot-off arrows.</li>'
+ +
  +'<li>Placings: final winner 1st, final loser 2nd. Everyone else finishes on the rung where they lost (lost the first match = last place, and so on).</li>'
- +'<li>Before the ladder: a 150 warm-up, not scored.</li></ul><p class="small muted">Source: lancasterarcheryclassic.com/rules, 2027 Classic Format &amp; Rules, rules 9.5 and 12.4 to 12.11.</p></details>'}
+ +'<li>Before the ladder: a 150 warm-up, not scored.</li></ul><p class="small muted">Source: Lingkana night 7 match rules from co-host Nate Evans (9 Dec 2026).</p></details>'}
 function n7HTML(){var v=st.ui.view;var head='<div class="card"><h2>Night 7 · '+E.NIGHT7.label+'</h2><ol class="tight small"><li><b>150 warm-up</b> · not scored, no score entry.</li><li><b>Shoot-up ladder</b> · '+(cutNow()?'top '+su().seeds.length+' from the League Ladder':'everyone who shoots on night 7 ('+su().seeds.length+' archers), seeded by the League Ladder')+'.</li></ol></div>';
  if(v=='entry')return entryHTML();if(v=='sheet')return sheetHTML(st.ui.i);return head+rulesHTML()+ladderViewHTML()}
 function seedLbl(x,side){var id=x[side],s=side=='lo'?x.loSeed:x.hiSeed;return id?'#'+s+' '+h(nm(id)):'Winner of match '+x.i}
@@ -68,8 +68,8 @@ function S_in(rows,ab){return rows.filter(function(r){return ab.indexOf(r.id)<0}
 function ladderViewHTML(){var S=su(),L=ladder(),cur=E.curMatch(L),n=S.seeds.length,rows=lg().rows,P=E.placings(S.seeds,L);
  if(n<2)return'<div class="card"><p>'+(n==1?h(nm(S.seeds[0]))+' is the only qualifier and wins without a match.':'Nobody has qualified yet.')+'</p></div>';
  var seedList=S.seeds.map(function(id,k){var r=rows.find(function(x){return x.id==id});return'<li>#'+(k+1)+' '+h(nm(id))+' <span class="muted">· '+fmt(r.t)+'</span></li>'}).join('');
- var rungs=L.map(function(x){var r=x.res,res=x.winnerId?h(nm(x.winnerId))+' won '+r.ta+'–'+r.tb+(r.how=='so1'||r.how=='so2'?' (shoot-off arrow '+r.how.slice(2)+')':r.how=='ctc'?' (closest to centre)':''):x.i==cur?(r.na+r.nb?'In progress · '+r.ta+'–'+r.tb:'Up next'):'Waiting';
-  if(x.winnerId)res=h(nm(x.winnerId))+' wins · '+(x.res.winner=='lo'?x.res.ta+'–'+x.res.tb:x.res.tb+'–'+x.res.ta)+(r.how=='so1'||r.how=='so2'?' · shoot-off arrow '+r.how.slice(2):r.how=='ctc'?' · closest to centre':'');
+ var rungs=L.map(function(x){var r=x.res,res=x.winnerId?h(nm(x.winnerId))+' won '+r.ta+'–'+r.tb+(r.how=='ctc'?' (closest to the X)':''):x.i==cur?(r.na+r.nb?'In progress · '+r.ta+'–'+r.tb:'Up next'):'Waiting';
+  if(x.winnerId)res=h(nm(x.winnerId))+' wins · '+(x.res.winner=='lo'?x.res.ta+'–'+x.res.tb:x.res.tb+'–'+x.res.ta)+(r.how=='ctc'?' · closest to the X':'');
   var btn=x.i==cur?'<button type="button" class="btn neon" data-act="open" data-i="'+x.i+'" id="open-'+x.i+'">Score</button>':x.winnerId?'<button type="button" class="btn ghost" data-act="open" data-i="'+x.i+'">View</button>':'';
   return'<div class="lkt-rung'+(x.i==cur?' cur':'')+(x.winnerId?' done':'')+'" data-rung="'+x.i+'"><div class="lab">'+(x.final?'Final':'Match '+(x.i+1))+'</div><div class="pair">'+seedLbl(x,'lo')+' <span class="muted">v</span> '+seedLbl(x,'hi')+'</div><div class="resl">'+res+'</div>'+btn+'</div>'}).join('');
  var pl='<div class="card" id="lkt-places"><h3>Placings</h3>'+(P.length?'<table class="lkt-res"><thead><tr><th>Place</th><th class="nm">Archer</th><th>Seed</th><th class="nm">How</th></tr></thead><tbody>'+P.map(function(p){var lx=p.match==null?null:L[p.match];return'<tr data-place="'+p.place+'"><td><b>'+p.place+'</b></td><td class="nm">'+h(nm(p.id))+'</td><td>#'+(S.seeds.indexOf(p.id)+1)+'</td><td class="nm small">'+(p.place==1?(lx?'Won the final':'Only qualifier'):p.place==2?'Lost the final':'Lost '+(lx.final?'the final':'match '+(lx.i+1)))+'</td></tr>'}).join('')+'</tbody></table>':'<p class="small muted">Placings fill in as archers go out.</p>')+'</div>';
@@ -79,22 +79,20 @@ function ladderViewHTML(){var S=su(),L=ladder(),cur=E.curMatch(L),n=S.seeds.leng
  +'<button type="button" class="btn ghost'+(armed=='resetsu'?' armed':'')+'" data-act="resetsu" id="resetsu">'+(armed=='resetsu'?'Tap again to reset':'Reset and reseed')+'</button></div><p class="lkt-msg" role="status">'+h(msg)+'</p></div>'+pl}
 function sideRows(m,x){var rows='',rl=0,rh=0;for(var k=0;k<E.ENDS;k++){var a=m.lo.e[k]||[],b=m.hi.e[k]||[],ca=m.lo.c[k]||[],cb=m.hi.c[k]||[];var sa=E.sum(a),sb=E.sum(b);rl+=sa;rh+=sb;
   rows+='<tr data-end="'+(k+1)+'"><td>'+(k+1)+'</td><td>'+a.map(function(v,j){return chip(v,ca[j])}).join('')+'</td><td>'+(a.length?sa:'')+'</td><td class="tot">'+(a.length?rl:'')+'</td><td>'+b.map(function(v,j){return chip(v,cb[j])}).join('')+'</td><td>'+(b.length?sb:'')+'</td><td class="tot">'+(b.length?rh:'')+'</td></tr>'}
- for(var s=0;s<2;s++){var p=m.lo.so[s],q=m.hi.so[s];if(p==null&&q==null)continue;rows+='<tr data-so="'+(s+1)+'"><td>SO'+(s+1)+'</td><td>'+chip(p,m.lo.soc[s])+'</td><td colspan="2"></td><td>'+chip(q,m.hi.soc[s])+'</td><td colspan="2"></td></tr>'}
- if(m.ctc)rows+='<tr data-so="3"><td>SO3</td><td colspan="3">'+(m.ctc=='lo'?'Closest to centre':'')+'</td><td colspan="3">'+(m.ctc=='hi'?'Closest to centre':'')+'</td></tr>';
+ if(m.ctc)rows+='<tr data-ctc="1"><td>Tie</td><td colspan="3">'+(m.ctc=='lo'?'Closest to centre':'')+'</td><td colspan="3">'+(m.ctc=='hi'?'Closest to centre':'')+'</td></tr>';
  return rows}
 function sheetHTML(i){var L=ladder(),x=L[i];if(!x){st.ui.view='ladder';return n7HTML()}var m=M(i),r=x.res,cur=E.curMatch(L),live=i==cur;
- var st1=r.winner?'<span id="lkt-winner">'+h(nm(x.winnerId))+' wins'+(r.how=='score'?' '+Math.max(r.ta,r.tb)+'–'+Math.min(r.ta,r.tb):r.how=='ctc'?' on closest to centre':' on shoot-off arrow '+r.how.slice(2))+'</span>'
-  :r.phase=='so'?'Tied '+r.ta+'–'+r.tb+' after 4 ends · shoot-off arrow '+(r.soK+1):r.phase=='ctc'?'Still tied after 2 shoot-off arrows · arrow 3 is closest to the centre of the 11':(r.na+r.nb?'After end '+r.endsDone+' · '+r.ta+'–'+r.tb:'Not started');
+ var st1=r.winner?'<span id="lkt-winner">'+h(nm(x.winnerId))+' wins'+(r.how=='score'?' '+Math.max(r.ta,r.tb)+'–'+Math.min(r.ta,r.tb):' on closest to the X')+'</span>'
+  :r.phase=='ctc'?'Tied '+r.ta+'–'+r.tb+' after 3 ends · one arrow each, closest to the X wins':(r.na+r.nb?'After end '+r.endsDone+' · '+r.ta+'–'+r.tb:'Not started');
  var btns='';
  if(live&&!r.winner){if(r.phase=='ends')btns='<button type="button" class="btn neon" data-act="score" id="scorebtn">Score end '+(r.endsDone+1)+'</button>';
-  else if(r.phase=='so')btns='<button type="button" class="btn neon" data-act="score" id="scorebtn">Shoot-off arrow '+(r.soK+1)+'</button>';
-  else btns='<p class="small">Which arrow is closer to the centre of the 11?</p><button type="button" class="btn neon" data-act="ctc" data-side="lo" id="ctc-lo">'+h(nm(x.lo))+'</button><button type="button" class="btn neon" data-act="ctc" data-side="hi" id="ctc-hi">'+h(nm(x.hi))+'</button>';
+  else btns='<p class="small">Whose arrow is closer to the X?</p><button type="button" class="btn neon" data-act="ctc" data-side="lo" id="ctc-lo">'+h(nm(x.lo))+'</button><button type="button" class="btn neon" data-act="ctc" data-side="hi" id="ctc-hi">'+h(nm(x.hi))+'</button>';
   btns+='<button type="button" class="btn ghost" data-act="sim" id="simone">Simulate this match</button>'}
  if(r.winner){if(!x.final)btns='<button type="button" class="btn neon" data-act="gonext" id="gonext">Next match: '+h(nm(x.winnerId))+' v #'+(x.hiSeed-1)+' '+h(nm(L[i+1].hi))+'</button>';else btns='<button type="button" class="btn neon" data-act="toladder" id="seeplaces">See final placings</button>';
-  if(r.how=='ctc'&&!laterArrows(i))btns+='<button type="button" class="btn ghost" data-act="unctc" id="unctc">Change closest-to-centre pick</button>'}
+  if(r.how=='ctc'&&!laterArrows(i))btns+='<button type="button" class="btn ghost" data-act="unctc" id="unctc">Change closest-to-X pick</button>'}
  return'<div class="card" id="lkt-sheet" data-match="'+i+'"><p class="small muted">Night 7 shoot-up · '+(x.final?'Final':'Match '+(i+1))+' · Score sheet</p><h2>'+seedLbl(x,'lo')+' v '+seedLbl(x,'hi')+'</h2>'
  +'<div class="lkt-wrap"><table class="lkt-sheet"><thead><tr><th>End</th><th colspan="3">'+h(nm(x.lo))+'</th><th colspan="3">'+h(nm(x.hi))+'</th></tr><tr><th></th><th>Arrows</th><th>End</th><th>Tot</th><th>Arrows</th><th>End</th><th>Tot</th></tr></thead><tbody>'+sideRows(m,x)+'</tbody></table></div>'
- +'<p class="small muted">11s: '+h(nm(x.lo))+' '+E.elevens(m.lo)+' · '+h(nm(x.hi))+' '+E.elevens(m.hi)+' · 12 calls used: '+E.callsUsed(m.lo)+' / '+E.callsUsed(m.hi)+' (of 4)</p>'
+ +'<p class="small muted">11s: '+h(nm(x.lo))+' '+E.elevens(m.lo)+' · '+h(nm(x.hi))+' '+E.elevens(m.hi)+' · 12 calls used by end: '+h(nm(x.lo))+' '+[0,1,2].map(function(k){return E.callsInEnd(m.lo,k)}).join('/')+' · '+h(nm(x.hi))+' '+[0,1,2].map(function(k){return E.callsInEnd(m.hi,k)}).join('/')+' (allowed 1/1/3)</p>'
  +'<p class="lkt-status" id="lkt-status">'+st1+'</p><div class="lkt-row">'+btns+'<button type="button" class="btn ghost" data-act="toladder" id="toladder">Ladder</button></div><p class="lkt-msg" role="status">'+h(msg)+'</p></div>'}
 function entryInfo(){var i=st.ui.i,L=ladder(),x=L[i],m=M(i),who=st.ui.who,s=m[who],stage=st.ui.stage,k=st.ui.k,per=stage=='ends'?E.PER:1;
  var arrows=stage=='ends'?(s.e[k]||[]):s.so.slice(k,k+1),calls=stage=='ends'?(s.c[k]||[]):s.soc.slice(k,k+1);
@@ -103,10 +101,10 @@ function entryHTML(){var I=entryInfo(),x=I.x;if(!x){st.ui.view='ladder';return n
  var id=x[I.who],seed=I.who=='lo'?x.loSeed:x.hiSeed,canC=!I.full&&E.canCall(I.m,I.who,I.stage,I.k)&&!I.x.res.winner;
  if(!canC&&st.ui.call)st.ui.call=false;
  var slots='';for(var j=0;j<I.per;j++){var a=I.arrows[j];slots+='<div class="lkt-slot'+(a!=null?' f'+(a=='12'?' v12':''):'')+'" data-slot="'+j+'">'+(a!=null?h(a):'')+'</div>'}
- var tot=E.sum(E.flat(I.s)),left=E.CALLS-E.callsUsed(I.s);
+ var tot=E.sum(E.flat(I.s)),left=E.callLimit(I.k)-E.callsInEnd(I.s,I.k);
  var keys=E.KEYS.map(function(kk){var dis=I.full||(kk=='12'&&!st.ui.call);return'<button type="button" class="btn" data-act="key" data-k="'+kk+'" id="key-'+kk+'"'+(dis?' disabled':'')+'>'+kk+'</button>'}).join('');
  return'<div class="card" id="lkt-entry" data-who="'+I.who+'" data-stage="'+I.stage+'" data-k="'+I.k+'"><p class="small muted">'+(x.final?'Final':'Match '+(I.i+1))+' · '+(I.stage=='ends'?'End '+(I.k+1)+' of '+E.ENDS:'Shoot-off arrow '+(I.k+1)+' (for score)')+' · archer '+(I.who==FIRST?'1':'2')+' of 2</p>'
- +'<div class="lkt-who" id="lkt-who">#'+seed+' '+h(nm(id))+'</div><p class="small muted">Match total so far: '+tot+(I.stage=='ends'?' · 12 calls left: '+left:'')+'</p>'
+ +'<div class="lkt-who" id="lkt-who">#'+seed+' '+h(nm(id))+'</div><p class="small muted">Match total so far: '+tot+(I.stage=='ends'?' · 12 calls left this end: '+left+(I.k>=2?' (a call on every arrow allowed)':' (one per end)'):'')+'</p>'
  +'<div class="lkt-slots">'+slots+'</div>'
  +'<div class="lkt-row"><button type="button" class="btn'+(st.ui.call?' armed':' ghost')+'" data-act="call" id="callbtn" aria-pressed="'+!!st.ui.call+'"'+(canC?'':' disabled')+'>'+(st.ui.call?'12 called · tap to cancel':'Call 12')+'</button></div>'
  +'<div class="lkt-keys">'+keys+'</div>'
