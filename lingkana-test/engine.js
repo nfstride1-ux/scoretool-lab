@@ -6,24 +6,28 @@
 'use strict';
 var NIGHTS=[['2026-11-18','Wed 18 Nov 2026'],['2026-12-02','Wed 2 Dec 2026'],['2026-12-16','Wed 16 Dec 2026'],['2026-12-30','Wed 30 Dec 2026'],['2027-01-13','Wed 13 Jan 2027'],['2027-01-27','Wed 27 Jan 2027']];
 var NIGHT7={d:'2027-02-10',label:'Wed 10 Feb 2027'};
-var REAL=['Nathaniel Stride','Snooky','Joseph Snook','Nate Evans'];
+/* Lingkana registered archers: display names from the saved Lingkana ladder of 2-4 Dec 2026. */
+var REAL=['Nathaniel Stride','Snooky','Joseph Snook','Nate Evans','Dana Chapman','Michael Choong','Logan Wolfe','Mitchell Norton','Tahuri','Andrew Schrape','Xavier Clark','William schrape','Danie Oosthuizen','Estiaan Cronje','Kevin Cottier','Leslie Anderson','Sonam','Phillip Bodey'];
 /* score, or "score/11s/10s" where a tie is set up on purpose; null = missed night */
 var DATA=[
  ['Nathaniel Stride',[628,634,null,631,639,625]],
  ['Snooky',[636,630,633,629,null,635]],
  ['Joseph Snook',[613,620,618,null,624,615]],
  ['Nate Evans',[605,null,611,608,615,null]],
- ['Test Archer A',[598,602,607,null,null,601]],
- ['Test Archer B',[622,618,625,627,620,null]],
- ['Test Archer C',['600/30/4','600/30/4',595,'600/30/4','600/30/4',null]],
- ['Test Archer D',[null,'600/30/4','600/30/4',598,'600/30/4','600/30/4']],
- ['Test Archer E',['590/24/6','590/24/6',570,'590/24/6',null,'590/24/6']],
- ['Test Archer F',[585,'590/22/8','590/22/8','590/22/8','590/22/8',null]],
- ['Test Archer G',['580/20/6','580/20/6','580/20/6','580/20/6',null,560]],
- ['Test Archer H',[575,'580/20/2',null,'580/20/2','580/20/2','580/20/2']],
- ['Test Archer I',[585,null,null,588,583,null]],
- ['Test Archer J',[560,565,570,572,568,575]],
- ['Test Archer K',[550,null,null,null,555,null]]
+ ['Dana Chapman',[598,602,607,null,null,601]],
+ ['Michael Choong',[622,618,625,627,620,null]],
+ ['Logan Wolfe',['600/30/4','600/30/4',595,'600/30/4','600/30/4',null]],
+ ['Mitchell Norton',[null,'600/30/4','600/30/4',598,'600/30/4','600/30/4']],
+ ['Tahuri',['590/24/6','590/24/6',570,'590/24/6',null,'590/24/6']],
+ ['Andrew Schrape',[585,'590/22/8','590/22/8','590/22/8','590/22/8',null]],
+ ['Xavier Clark',['580/20/6','580/20/6','580/20/6','580/20/6',null,560]],
+ ['William schrape',[575,'580/20/2',null,'580/20/2','580/20/2','580/20/2']],
+ ['Danie Oosthuizen',[585,null,null,588,583,null]],
+ ['Estiaan Cronje',[560,565,570,572,568,575]],
+ ['Kevin Cottier',[550,null,null,null,555,null]],
+ ['Leslie Anderson',[540,null,538,545,null,536]],
+ ['Sonam',[530,528,null,null,533,null]],
+ ['Phillip Bodey',[520,null,null,522,null,null]]
 ];
 function rngOf(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}

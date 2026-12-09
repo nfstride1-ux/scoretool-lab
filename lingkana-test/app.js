@@ -105,11 +105,11 @@ function entryHTML(){var I=entryInfo(),x=I.x;if(!x){st.ui.view='ladder';return n
  +'<div class="lkt-keys">'+keys+'</div>'
  +'<div class="lkt-row"><button type="button" class="btn ghost" data-act="undo" id="undobtn"'+(I.arrows.length?'':' disabled')+'>Undo</button><button type="button" class="btn next'+(I.full?' lit':'')+'" data-act="next" id="nextbtn"'+(I.full?'':' disabled')+'>Next</button><button type="button" class="btn ghost" data-act="tosheet" id="tosheet">Score sheet</button></div>'
  +'<p class="lkt-msg" role="status">'+h(msg)+'</p><p class="small muted">An uncalled arrow in the dot scores the ring it sits in. Next lights up after the last arrow; only Next moves on.</p></div>'}
-function controlsHTML(){var pools=[[0,'All 15 archers'],[10,'Only 10 archers'],[7,'Only 7 archers'],[2,'Only 2 archers']];
+function controlsHTML(){var pools=[[0,'All 18 archers'],[10,'Only 10 archers'],[7,'Only 7 archers'],[2,'Only 2 archers']];
  return'<details class="card" id="lkt-controls"'+(st.open.controls?' open':'')+'><summary><b>Test controls</b></summary>'
  +'<p class="small">Archers in the league (to test fewer than 12 in the shoot-up):</p><select id="poolsel" data-act="pool" aria-label="Archers in the league">'+pools.map(function(p){return'<option value="'+p[0]+'"'+(st.pool==p[0]?' selected':'')+'>'+p[1]+'</option>'}).join('')+'</select>'
  +'<div class="lkt-row" style="margin-top:10px"><button type="button" class="btn ghost" data-act="rand" id="randbtn">New random scores</button><button type="button" class="btn ghost" data-act="std" id="stdbtn"'+(st.rs?'':' disabled')+'>Back to standard test scores</button><button type="button" class="btn ghost'+(armed=='resetall'?' armed':'')+'" data-act="resetall" id="resetall">'+(armed=='resetall'?'Tap again to reset everything':'Reset everything')+'</button></div>'
- +'<p class="small muted">'+(st.rs?'Random score set '+st.rs+'.':'Standard test scores (hand-checked).')+' Changing scores or archers reseeds the shoot-up. Real names: Nathaniel Stride, Snooky, Joseph Snook, Nate Evans. "Test Archer" names are fake.</p></details>'}
+ +'<p class="small muted">'+(st.rs?'Random score set '+st.rs+'.':'Standard test scores (hand-checked).')+' Changing scores or archers reseeds the shoot-up. All 18 names are the Lingkana registered archers. All scores are made-up test scores.</p></details>'}
 /* ---------- actions ---------- */
 function act(a,d){var keepArm=false;msg='';
  if(a=='tab'){st.ui.tab=d.tab;if(d.tab=='n7'&&st.ui.view!='entry'&&st.ui.view!='sheet')st.ui.view='ladder'}
