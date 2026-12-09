@@ -107,3 +107,17 @@ ol.lkt-threelist li b{color:var(--neon);min-width:34px}
 
 #lkt-potnights th.nm,#lkt-potnights td:first-child{text-align:left}
 #lkt-potnights td:first-child .muted{margin-left:4px}
+
+/* five tabs */
+@media (max-width:480px){.lkt-tabs button{font-size:11px;padding:5px 1px}}
+/* Registered Archers: like the real Lingkana roster */
+.lk-paidbox{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin:2px;border:2px solid #475569;border-radius:6px;background:#0f1622;vertical-align:middle;cursor:pointer}
+.lk-paidbox.lk-regd{background:#2563eb;border-color:#5ab0ff;box-shadow:0 0 0 2px rgba(90,176,255,.35)}
+.lk-paidbox.lk-unreg{opacity:.35;border-style:dashed}
+.lk-paidbox:checked{background:#38e1ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%2304121c' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat;border-color:#38e1ff;box-shadow:none;opacity:1}
+table.lkt-roster th,table.lkt-roster td{text-align:center;padding:6px 3px}
+table.lkt-roster th.nm,table.lkt-roster td.nm{text-align:left;position:sticky;left:0;background:var(--card);z-index:2}
+table.lkt-roster .n7{border-left:2px solid var(--neon)}
+.lk-key{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin:0 2px}
+.lk-key-reg{background:#2563eb;border:1px solid #5ab0ff}.lk-key-paid{background:#38e1ff}
+.lkt-reseed p{margin:0 0 6px}
