@@ -62,7 +62,9 @@ function ladderRows(archers){var rows=archers.filter(function(a){return a.W.some
 function nightRows(archers,k){var rows=archers.filter(function(a){return a.W[k]}).map(function(a){var c=a.W[k];return{id:a.id,nm:a.nm,s:c.s,x:c.x,t10:c.t10,e:c.e}});
  rows.sort(function(a,b){return b.s-a.s||b.x-a.x||b.t10-a.t10||String(a.nm).localeCompare(String(b.nm))});
  rankIt(rows,function(p,r){return p.s==r.s&&p.x==r.x&&p.t10==r.t10});return rows}
-function seedsFrom(rows,cap){cap=cap||12;var n=Math.min(cap,rows.length);return{seeds:rows.slice(0,n).map(function(r){return r.id}),cutTie:rows.length>n&&n>0&&rows[n-1].rk==rows[n].rk}}
+/* Shoot-up cut: 0 = no cut, everyone who shoots on night 7 is in the ladder (Nathe, 9 Dec 2026). Set a number (e.g. 12) for a future top-N league. */
+var SHOOTUP_CUT=0;
+function seedsFrom(rows,cap,absent){cap=cap||0;absent=absent||[];var el=rows.filter(function(r){return absent.indexOf(r.id)<0});var n=cap?Math.min(cap,el.length):el.length;return{seeds:el.slice(0,n).map(function(r){return r.id}),cutTie:el.length>n&&n>0&&el[n-1].rk==el[n].rk}}
 /* ---------- shoot-up match (Lancaster Classic 12.5-12.11) ---------- */
 var PER=3,ENDS=4,CALLS=4,KEYS=['12','11','10','9','8','7','6','M'];
 function aval(a){return a=='12'?12:a=='M'?0:(+a||0)}
@@ -112,7 +114,7 @@ function simMatch(m,rng){var g=0;rng=rng||Math.random;
   else if(r.phase=='so'){var kk=r.soK;['lo','hi'].forEach(function(sd){if(m[sd].so.length==kk){var c=rng()<.1;var e=addArrow(m,sd,'so',kk,c&&rng()<.4?'12':rndArrow(rng),c);if(e)throw new Error(e)}})}
   else if(r.phase=='ctc')m.ctc=rng()<.5?'lo':'hi'}
  return evalMatch(m)}
-var API={NIGHTS:NIGHTS,NIGHT7:NIGHT7,DATA:DATA,REAL:REAL,makeLeague:makeLeague,pickBest:pickBest,ladderRows:ladderRows,nightRows:nightRows,seedsFrom:seedsFrom,
+var API={NIGHTS:NIGHTS,NIGHT7:NIGHT7,DATA:DATA,REAL:REAL,makeLeague:makeLeague,pickBest:pickBest,ladderRows:ladderRows,nightRows:nightRows,seedsFrom:seedsFrom,SHOOTUP_CUT:SHOOTUP_CUT,
  PER:PER,ENDS:ENDS,CALLS:CALLS,KEYS:KEYS,aval:aval,flat:flat,sum:sum,callsUsed:callsUsed,elevens:elevens,blankMatch:blankMatch,evalMatch:evalMatch,canCall:canCall,addArrow:addArrow,undoArrow:undoArrow,
  buildLadder:buildLadder,placings:placings,curMatch:curMatch,simMatch:simMatch,rngOf:rngOf};
 if(typeof module!='undefined'&&module.exports)module.exports=API;else root.LKT=API;

@@ -69,3 +69,13 @@ ul.tight{margin:6px 0;padding-left:20px}ul.tight li{margin:3px 0}
 @media (max-width:420px){h1{font-size:21px}.lkt-tabs button{font-size:13px}#lkstand col.nm{width:124px}}
 @media (max-width:480px){table.lkt-sheet .ch{min-width:21px;height:22px;font-size:12px;margin:1px}table.lkt-sheet td{padding:5px 2px}}
 table.lkt-sheet td:nth-child(2),table.lkt-sheet td:nth-child(5){white-space:nowrap}
+.lkt-attend{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;background:#0f1622}
+.lkt-attend>summary{cursor:pointer;list-style:none;min-height:32px}
+.lkt-attend>summary::-webkit-details-marker{display:none}
+.lkt-attend>summary::before{content:"\25B8";color:var(--neon);margin-right:8px}
+.lkt-attend[open]>summary::before{content:"\25BE"}
+.lkt-attlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px}
+.lkt-att{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;cursor:pointer}
+.lkt-att input{width:22px;height:22px;accent-color:#2563eb}
+.lkt-att.off span{color:var(--muted);text-decoration:line-through}
+

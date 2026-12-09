@@ -5,14 +5,16 @@
 var E=window.LKT,KEY='lktest_v1',root=document.getElementById('app');
 var FIRST='lo',SECOND='hi';
 function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function fresh(){return{v:1,rs:0,pool:0,su:null,ui:{tab:'nights',view:'ladder',i:0,who:FIRST,stage:'ends',k:0,call:false},open:{},cards:{}}}
-function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.v===1&&o.ui){o.open={};o.cards={};return o}}catch(e){}return fresh()}
+function fresh(){return{v:1,rs:0,pool:0,cut:E.SHOOTUP_CUT||0,absent:[],su:null,ui:{tab:'nights',view:'ladder',i:0,who:FIRST,stage:'ends',k:0,call:false},open:{},cards:{}}}
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.v===1&&o.ui){o.open={};o.cards={};if(typeof o.cut!=='number')o.cut=E.SHOOTUP_CUT||0;if(!Array.isArray(o.absent))o.absent=[];return o}}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 var st=load(),LG=null,LGk='',armed=null,msg='';
 function lg(){var k=st.rs+'|'+st.pool;if(k!==LGk){LG=E.makeLeague(st.rs,st.pool);LGk=k}return LG}
 function arc(id){return lg().archers.find(function(a){return a.id==id})}
 function nm(id){var a=arc(id);return a?a.nm:'—'}
-function su(){var L=lg();if(!st.su||st.su.rs!==st.rs||st.su.pool!==st.pool){var s=E.seedsFrom(L.rows,12);st.su={rs:st.rs,pool:st.pool,seeds:s.seeds,cutTie:s.cutTie,M:{}};st.ui.view='ladder';st.ui.i=0;save()}return st.su}
+function cutNow(){return st.cut|0}
+function absKey(){return (st.absent||[]).slice().sort().join(',')}
+function su(){var L=lg();if(!st.su||st.su.rs!==st.rs||st.su.pool!==st.pool||st.su.cut!==cutNow()||st.su.abs!==absKey()){var s=E.seedsFrom(L.rows,cutNow(),st.absent);st.su={rs:st.rs,pool:st.pool,cut:cutNow(),abs:absKey(),seeds:s.seeds,cutTie:s.cutTie,M:{}};st.ui.view='ladder';st.ui.i=0;save()}return st.su}
 function M(i){var S=su();return S.M[i]=S.M[i]||E.blankMatch()}
 function ladder(){var S=su();return E.buildLadder(S.seeds,S.M)}
 function laterArrows(i){var S=su();return Object.keys(S.M).some(function(j){if(+j<=i)return false;var m=S.M[j];return E.flat(m.lo).length+E.flat(m.hi).length+m.lo.so.length+m.hi.so.length>0||!!m.ctc})}
@@ -34,30 +36,35 @@ function nightsHTML(){var A=lg().archers;
   +rows.map(function(r){var key=k+'|'+r.id,op=!!st.cards[key];return'<tr><td>'+(r.tie?'=':'')+r.rk+'</td><td class="nm">'+h(r.nm)+'</td><td><b>'+r.s+'</b></td><td>'+r.x+'</td><td>'+r.t10+'</td><td><button type="button" class="lkt-link" data-act="card" data-key="'+key+'" aria-expanded="'+op+'">'+(op?'Hide':'Card')+'</button></td></tr>'+(op?'<tr><td colspan="6" style="text-align:left">'+cardHTML(r.e)+'</td></tr>':'')}).join('')
   +'</tbody></table></div><p class="small muted">Did not shoot: '+(miss.length?h(miss.join(', ')):'nobody')+'</p></details>'}).join('')}
 /* ---------- league ladder ---------- */
-function ladderHTML(){var L=lg(),rows=L.rows,S=E.seedsFrom(rows,12),n=S.seeds.length,last=0;
+function ladderHTML(){var L=lg(),rows=L.rows,S=E.seedsFrom(rows,cutNow(),st.absent),n=S.seeds.length,hasCut=cutNow()>0&&rows.length>n,last=0;
  rows.forEach(function(r){r.W.forEach(function(c,i){if(c)last=Math.max(last,i+1)})});
  var cell=function(r,c,i){if(!c)return'<td class="lk-miss">—</td>';var on=r.count.indexOf(i)>=0;return'<td class="'+(on?'lk-keep':'lk-drop')+'"'+(on?' title="Counts in the best 4"':' title="Dropped"')+'>'+c.s+'</td>'};
- var body=rows.map(function(r,k){var tr='<tr class="'+(k==n-1&&rows.length>n?'lkt-cut':'')+'" data-row="'+h(r.id)+'"><td class="rk">'+(r.tie?'=':'')+r.rk+'</td><td class="nm">'+h(r.nm)+'</td>'+r.W.map(function(c,i){return cell(r,c,i)}).join('')+'<td class="best">'+fmt(r.t)+'</td><td class="xs">'+r.x+'</td><td class="ts">'+r.tens+'</td></tr>';
-  if(k==n-1&&rows.length>n)tr+='<tr class="lkt-cutrow"><td colspan="11">▲ Top '+n+' go to the Night 7 shoot-up</td></tr>';return tr}).join('');
+ var body=rows.map(function(r,k){var tr='<tr class="'+(hasCut&&k==n-1?'lkt-cut':'')+'" data-row="'+h(r.id)+'"><td class="rk">'+(r.tie?'=':'')+r.rk+'</td><td class="nm">'+h(r.nm)+'</td>'+r.W.map(function(c,i){return cell(r,c,i)}).join('')+'<td class="best">'+fmt(r.t)+'</td><td class="xs">'+r.x+'</td><td class="ts">'+r.tens+'</td></tr>';
+  if(hasCut&&k==n-1)tr+='<tr class="lkt-cutrow"><td colspan="11">▲ Top '+n+' go to the Night 7 shoot-up</td></tr>';return tr}).join('');
  var ties=rows.filter(function(r,k){return k<n&&r.tie});
  return'<div class="card" id="lkstand"><h3>Ladder · Best 4 of 6</h3><p class="small muted">'+(last?'After Night '+last+' · '+E.NIGHTS[last-1][1]:'No nights scored yet')+'</p>'
  +'<div class="lk-standwrap"><table class="lk-stand" id="lktab"><colgroup><col class="rk"><col class="nm"><col class="n"><col class="n"><col class="n"><col class="n"><col class="n"><col class="n"><col class="best"><col class="xs"><col class="ts"></colgroup>'
  +'<thead><tr><th></th><th class="nm">Archer</th><th>N1</th><th>N2</th><th>N3</th><th>N4</th><th>N5</th><th>N6</th><th>Best 4</th><th>11s</th><th>10s</th></tr></thead><tbody>'+(body||'<tr><td colspan="11">No scores yet.</td></tr>')+'</tbody></table></div>'
  +(S.cutTie?'<p class="lkt-warn">Tie for the last shoot-up place. On the night this needs a closest-to-centre arrow. The test page seeds them by name.</p>':'')
- +(ties.length?'<p class="lkt-warn">Tied ranks inside the top '+n+' ('+ties.map(function(r){return h(r.nm)+' ='+r.rk}).join(', ')+'). For seeding, the test page puts them in name order. On the night a closest-to-centre arrow would split them.</p>':'')
- +'<p class="small muted">No minimum nights. The total is the best 4 scores from the nights shot (or all of them if fewer than four). Shaded = counts, struck through = dropped, — = missed (not a zero). Rank is by total, then 11s on the counting scores, then 10s. The shoot-up is the top 12.</p></div>'}
+ +(ties.length?'<p class="lkt-warn">Tied ranks'+(cutNow()?' inside the top '+n:'')+' ('+ties.map(function(r){return h(r.nm)+' ='+r.rk}).join(', ')+'). For seeding, the test page puts them in name order. On the night a closest-to-centre arrow would split them.</p>':'')
+ +'<p class="small muted">No minimum nights. The total is the best 4 scores from the nights shot (or all of them if fewer than four). Shaded = counts, struck through = dropped, — = missed (not a zero). Rank is by total, then 11s on the counting scores, then 10s. '+(cutNow()?'The shoot-up is the top '+cutNow()+'.':'Everyone who shoots on Night 7 is in the shoot-up, seeded by this ladder.')+'</p></div>'}
 /* ---------- night 7 ---------- */
 function rulesHTML(){return'<details class="card" id="lkt-rules"'+(st.open.rules?' open':'')+'><summary><b>Shoot-up rules used</b> <span class="muted small">· Lancaster Archery Classic 2027, ch. 12</span></summary><ul class="tight small">'
- +'<li>Ladder: #12 v #11, the winner v #10, and so on up to #1 in the final.</li>'
+ +'<li>Ladder: the lowest seed shoots the next lowest, the winner moves up to the next seed, and so on up to #1 in the final.</li>'+'<li>'+(cutNow()?'Only the top '+cutNow()+' from the League Ladder are in the shoot-up.':'Everyone who shoots on night 7 is in the shoot-up (no top-12 cut this time). Untick anyone who does not turn up under "Who is shooting night 7".')+'</li>'
  +'<li>Each match: 4 ends of 3 arrows, highest total wins. X = 11. Max 132, or 136 with 12s.</li>'
  +'<li>12 ring: the small white dot at six o\'clock between the 8 and 7. It only scores 12 if you tap Call 12 before the arrow. Up to 4 calls a match (up to 3 in one end). A called arrow that misses the dot scores the ring it hits and the call is used. A dot hit that was not called scores the ring it sits in.</li>'
  +'<li>Tie after 4 ends: shoot-off. Arrow 1 for score, then arrow 2 for score if still tied (12 can be called on both, even after 4 calls). Still tied: arrow 3 is closest to the centre of the 11. There is no 11s count-back in the shoot-up.</li>'
  +'<li>Time (main range style): 90 seconds an end, 3 arrows, no alternating. On a stage it is 30 seconds an arrow, alternating.</li>'
- +'<li>Placings: final winner 1st, final loser 2nd. Everyone else finishes on the rung where they lost (lost the first match = 12th, and so on).</li>'
+ +'<li>Placings: final winner 1st, final loser 2nd. Everyone else finishes on the rung where they lost (lost the first match = last place, and so on).</li>'
  +'<li>Before the ladder: a 150 warm-up, not scored.</li></ul><p class="small muted">Source: lancasterarcheryclassic.com/rules, 2027 Classic Format &amp; Rules, rules 9.5 and 12.4 to 12.11.</p></details>'}
-function n7HTML(){var v=st.ui.view;var head='<div class="card"><h2>Night 7 · '+E.NIGHT7.label+'</h2><ol class="tight small"><li><b>150 warm-up</b> · not scored, no score entry.</li><li><b>Shoot-up ladder</b> · top '+su().seeds.length+' from the League Ladder.</li></ol></div>';
+function n7HTML(){var v=st.ui.view;var head='<div class="card"><h2>Night 7 · '+E.NIGHT7.label+'</h2><ol class="tight small"><li><b>150 warm-up</b> · not scored, no score entry.</li><li><b>Shoot-up ladder</b> · '+(cutNow()?'top '+su().seeds.length+' from the League Ladder':'everyone who shoots on night 7 ('+su().seeds.length+' archers), seeded by the League Ladder')+'.</li></ol></div>';
  if(v=='entry')return entryHTML();if(v=='sheet')return sheetHTML(st.ui.i);return head+rulesHTML()+ladderViewHTML()}
 function seedLbl(x,side){var id=x[side],s=side=='lo'?x.loSeed:x.hiSeed;return id?'#'+s+' '+h(nm(id)):'Winner of match '+x.i}
+function attendHTML(){var rows=lg().rows,ab=st.absent||[],elig=E.seedsFrom(rows,cutNow(),[]).seeds,out=rows.length-rows.filter(function(r){return ab.indexOf(r.id)<0}).length;
+ return'<details class="lkt-attend" id="lkt-attend"'+(st.open.attend?' open':'')+'><summary class="small"><b>Who is shooting night 7</b> <span class="muted">· '+S_in(rows,ab)+' of '+rows.length+' in'+(out?' · '+out+' left out':'')+'</span></summary>'
+ +'<p class="small muted">Untick anyone who does not turn up on night 7. They come out of the ladder and the seeds move up. Changing this resets the shoot-up.</p>'
+ +'<div class="lkt-attlist">'+rows.map(function(r,k){var on=ab.indexOf(r.id)<0,inc=elig.indexOf(r.id)>=0&&on;return'<label class="lkt-att'+(on?'':' off')+'"><input type="checkbox" data-att="'+h(r.id)+'"'+(on?' checked':'')+'> <span>#'+(k+1)+' '+h(r.nm)+'</span>'+(cutNow()&&on&&!inc?'<span class="muted small"> outside top '+cutNow()+'</span>':'')+'</label>'}).join('')+'</div></details>'}
+function S_in(rows,ab){return rows.filter(function(r){return ab.indexOf(r.id)<0}).length}
 function ladderViewHTML(){var S=su(),L=ladder(),cur=E.curMatch(L),n=S.seeds.length,rows=lg().rows,P=E.placings(S.seeds,L);
  if(n<2)return'<div class="card"><p>'+(n==1?h(nm(S.seeds[0]))+' is the only qualifier and wins without a match.':'Nobody has qualified yet.')+'</p></div>';
  var seedList=S.seeds.map(function(id,k){var r=rows.find(function(x){return x.id==id});return'<li>#'+(k+1)+' '+h(nm(id))+' <span class="muted">· '+fmt(r.t)+'</span></li>'}).join('');
@@ -67,7 +74,7 @@ function ladderViewHTML(){var S=su(),L=ladder(),cur=E.curMatch(L),n=S.seeds.leng
   return'<div class="lkt-rung'+(x.i==cur?' cur':'')+(x.winnerId?' done':'')+'" data-rung="'+x.i+'"><div class="lab">'+(x.final?'Final':'Match '+(x.i+1))+'</div><div class="pair">'+seedLbl(x,'lo')+' <span class="muted">v</span> '+seedLbl(x,'hi')+'</div><div class="resl">'+res+'</div>'+btn+'</div>'}).join('');
  var pl='<div class="card" id="lkt-places"><h3>Placings</h3>'+(P.length?'<table class="lkt-res"><thead><tr><th>Place</th><th class="nm">Archer</th><th>Seed</th><th class="nm">How</th></tr></thead><tbody>'+P.map(function(p){var lx=p.match==null?null:L[p.match];return'<tr data-place="'+p.place+'"><td><b>'+p.place+'</b></td><td class="nm">'+h(nm(p.id))+'</td><td>#'+(S.seeds.indexOf(p.id)+1)+'</td><td class="nm small">'+(p.place==1?(lx?'Won the final':'Only qualifier'):p.place==2?'Lost the final':'Lost '+(lx.final?'the final':'match '+(lx.i+1)))+'</td></tr>'}).join('')+'</tbody></table>':'<p class="small muted">Placings fill in as archers go out.</p>')+'</div>';
  return'<div class="card"><h3>Shoot-up ladder</h3><details id="lkt-seeds"'+(st.open.seeds?' open':'')+'><summary class="small">Seeds from the League Ladder ('+n+')</summary><ol class="tight small" style="list-style:none;padding-left:4px">'+seedList+'</ol></details>'
- +(S.cutTie?'<p class="lkt-warn">Tie for the last place: seeded by name on this test page.</p>':'')+rungs
+ +(S.cutTie?'<p class="lkt-warn">Tie for the last place: seeded by name on this test page.</p>':'')+attendHTML()+rungs
  +'<div class="lkt-row" style="margin-top:10px">'+(cur>=0?'<button type="button" class="btn ghost" data-act="sim" id="simone">Simulate this match</button><button type="button" class="btn ghost" data-act="simall" id="simall">Simulate whole shoot-up</button>':'')
  +'<button type="button" class="btn ghost'+(armed=='resetsu'?' armed':'')+'" data-act="resetsu" id="resetsu">'+(armed=='resetsu'?'Tap again to reset':'Reset and reseed')+'</button></div><p class="lkt-msg" role="status">'+h(msg)+'</p></div>'+pl}
 function sideRows(m,x){var rows='',rl=0,rh=0;for(var k=0;k<E.ENDS;k++){var a=m.lo.e[k]||[],b=m.hi.e[k]||[],ca=m.lo.c[k]||[],cb=m.hi.c[k]||[];var sa=E.sum(a),sb=E.sum(b);rl+=sa;rh+=sb;
@@ -107,7 +114,8 @@ function entryHTML(){var I=entryInfo(),x=I.x;if(!x){st.ui.view='ladder';return n
  +'<p class="lkt-msg" role="status">'+h(msg)+'</p><p class="small muted">An uncalled arrow in the dot scores the ring it sits in. Next lights up after the last arrow; only Next moves on.</p></div>'}
 function controlsHTML(){var pools=[[0,'All 18 archers'],[10,'Only 10 archers'],[7,'Only 7 archers'],[2,'Only 2 archers']];
  return'<details class="card" id="lkt-controls"'+(st.open.controls?' open':'')+'><summary><b>Test controls</b></summary>'
- +'<p class="small">Archers in the league (to test fewer than 12 in the shoot-up):</p><select id="poolsel" data-act="pool" aria-label="Archers in the league">'+pools.map(function(p){return'<option value="'+p[0]+'"'+(st.pool==p[0]?' selected':'')+'>'+p[1]+'</option>'}).join('')+'</select>'
+ +'<p class="small">Archers in the league (to test fewer archers in the shoot-up):</p><select id="poolsel" data-act="pool" aria-label="Archers in the league">'+pools.map(function(p){return'<option value="'+p[0]+'"'+(st.pool==p[0]?' selected':'')+'>'+p[1]+'</option>'}).join('')+'</select>'
+ +'<p class="small" style="margin-top:10px">Shoot-up cut:</p><select id="cutsel" aria-label="Shoot-up cut"><option value="0"'+(cutNow()?'':' selected')+'>Everyone who shoots night 7</option><option value="12"'+(cutNow()==12?' selected':'')+'>Top 12 only (future leagues)</option></select>'
  +'<div class="lkt-row" style="margin-top:10px"><button type="button" class="btn ghost" data-act="rand" id="randbtn">New random scores</button><button type="button" class="btn ghost" data-act="std" id="stdbtn"'+(st.rs?'':' disabled')+'>Back to standard test scores</button><button type="button" class="btn ghost'+(armed=='resetall'?' armed':'')+'" data-act="resetall" id="resetall">'+(armed=='resetall'?'Tap again to reset everything':'Reset everything')+'</button></div>'
  +'<p class="small muted">'+(st.rs?'Random score set '+st.rs+'.':'Standard test scores (hand-checked).')+' Changing scores or archers reseeds the shoot-up. All 18 names are the Lingkana registered archers. All scores are made-up test scores.</p></details>'}
 /* ---------- actions ---------- */
@@ -137,7 +145,9 @@ function act(a,d){var keepArm=false;msg='';
  if(!keepArm)armed=null;save();render();
  if(a=='tab'||a=='open'||a=='score'||a=='gonext'||(a=='next'&&st.ui.view=='sheet')||a=='tosheet'||a=='toladder')try{window.scrollTo(0,0)}catch(e){}}
 root.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||b.disabled||b.tagName=='SELECT')return;act(b.dataset.act,b.dataset)});
-root.addEventListener('change',function(e){if(e.target&&e.target.id=='poolsel'){st.pool=+e.target.value;st.su=null;save();render()}});
-root.addEventListener('toggle',function(e){var t=e.target;if(!t||t.tagName!='DETAILS')return;var k=t.dataset.night?'n'+(t.dataset.night-1):t.id=='lkt-rules'?'rules':t.id=='lkt-seeds'?'seeds':t.id=='lkt-controls'?'controls':null;if(k){if(t.open)st.open[k]=true;else delete st.open[k];save()}},true);
+root.addEventListener('change',function(e){if(e.target&&e.target.id=='poolsel'){st.pool=+e.target.value;st.su=null;save();render()}
+ else if(e.target&&e.target.id=='cutsel'){st.cut=+e.target.value;st.su=null;save();render()}
+ else if(e.target&&e.target.dataset&&e.target.dataset.att){var id=e.target.dataset.att,ab=st.absent=st.absent||[];var k=ab.indexOf(id);if(e.target.checked){if(k>=0)ab.splice(k,1)}else if(k<0)ab.push(id);st.su=null;st.open.attend=true;save();render()}});
+root.addEventListener('toggle',function(e){var t=e.target;if(!t||t.tagName!='DETAILS')return;var k=t.dataset.night?'n'+(t.dataset.night-1):t.id=='lkt-rules'?'rules':t.id=='lkt-seeds'?'seeds':t.id=='lkt-controls'?'controls':t.id=='lkt-attend'?'attend':null;if(k){if(t.open)st.open[k]=true;else delete st.open[k];save()}},true);
 render();
 })();
