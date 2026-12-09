@@ -115,7 +115,16 @@ function simMatch(m,rng){var g=0;rng=rng||Math.random;
   else if(r.phase=='so'){var kk=r.soK;['lo','hi'].forEach(function(sd){if(m[sd].so.length==kk){var c=rng()<.1;var e=addArrow(m,sd,'so',kk,c&&rng()<.4?'12':rndArrow(rng),c);if(e)throw new Error(e)}})}
   else if(r.phase=='ctc')m.ctc=rng()<.5?'lo':'hi'}
  return evalMatch(m)}
-var API={NIGHTS:NIGHTS,NIGHT7:NIGHT7,DATA:DATA,REAL:REAL,makeLeague:makeLeague,pickBest:pickBest,ladderRows:ladderRows,nightRows:nightRows,seedsFrom:seedsFrom,SHOOTUP_CUT:SHOOTUP_CUT,
+/* Prize pot, same as ScoreTool lingkana.js lkPot / lkNightPaid: $10 per paid entry per night, nights 1-7 (night 7 included),
+   split 60/30/10, whole Australian dollars (Math.round). Test page: a shoot in nights 1-6 = a scored night; night 7 = the archers ticked in "Who is shooting night 7". */
+var POT_FEE=10,POT_SPLIT=[0.6,0.3,0.1];
+function prizePot(archers,absent,pot7){absent=absent||[];var nights=[],entries=0;
+ for(var k=0;k<6;k++){var n=0;archers.forEach(function(a){if(a.W[k])n++});nights.push({w:k+1,paid:n,total:n*POT_FEE});entries+=n}
+ if(pot7!==false){var n7=archers.filter(function(a){return absent.indexOf(a.id)<0}).length;nights.push({w:7,paid:n7,total:n7*POT_FEE});entries+=n7}
+ var pot=entries*POT_FEE,sh=POT_SPLIT.map(function(f){return Math.round(pot*f)});
+ var d=pot-(sh[0]+sh[1]+sh[2]);if(d)sh[0]+=d; /* keep the three shares adding up to the pot */
+ return{entries:entries,pot:pot,fee:POT_FEE,nights:nights,first:sh[0],second:sh[1],third:sh[2]}}
+var API={NIGHTS:NIGHTS,NIGHT7:NIGHT7,DATA:DATA,REAL:REAL,makeLeague:makeLeague,pickBest:pickBest,ladderRows:ladderRows,nightRows:nightRows,seedsFrom:seedsFrom,SHOOTUP_CUT:SHOOTUP_CUT,prizePot:prizePot,POT_FEE:POT_FEE,
  PER:PER,ENDS:ENDS,callLimit:callLimit,maxMatch:maxMatch,KEYS:KEYS,aval:aval,flat:flat,sum:sum,callsUsed:callsUsed,elevens:elevens,callsInEnd:callsInEnd,blankMatch:blankMatch,evalMatch:evalMatch,canCall:canCall,addArrow:addArrow,undoArrow:undoArrow,
  buildLadder:buildLadder,placings:placings,curMatch:curMatch,simMatch:simMatch,rngOf:rngOf};
 if(typeof module!='undefined'&&module.exports)module.exports=API;else root.LKT=API;

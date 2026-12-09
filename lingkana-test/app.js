@@ -5,8 +5,8 @@
 var E=window.LKT,KEY='lktest_v1',root=document.getElementById('app');
 var FIRST='lo',SECOND='hi';
 function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function fresh(){return{v:1,rs:0,pool:0,cut:E.SHOOTUP_CUT||0,absent:[],su:null,ui:{tab:'nights',view:'ladder',i:0,who:FIRST,stage:'ends',k:0,call:false},open:{},cards:{}}}
-function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.v===1&&o.ui){o.open={};o.cards={};if(typeof o.cut!=='number')o.cut=E.SHOOTUP_CUT||0;if(!Array.isArray(o.absent))o.absent=[];return o}}catch(e){}return fresh()}
+function fresh(){return{pot7:true,v:1,rs:0,pool:0,cut:E.SHOOTUP_CUT||0,absent:[],su:null,ui:{tab:'nights',view:'ladder',i:0,who:FIRST,stage:'ends',k:0,call:false},open:{},cards:{}}}
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.v===1&&o.ui){o.open={};o.cards={};if(typeof o.cut!=='number')o.cut=E.SHOOTUP_CUT||0;if(!Array.isArray(o.absent))o.absent=[];if(typeof o.pot7!=='boolean')o.pot7=true;return o}}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 var st=load(),LG=null,LGk='',armed=null,msg='';
 function lg(){var k=st.rs+'|'+st.pool;if(k!==LGk){LG=E.makeLeague(st.rs,st.pool);LGk=k}return LG}
@@ -47,7 +47,7 @@ function ladderHTML(){var L=lg(),rows=L.rows,S=E.seedsFrom(rows,cutNow(),st.abse
  +'<thead><tr><th></th><th class="nm">Archer</th><th>N1</th><th>N2</th><th>N3</th><th>N4</th><th>N5</th><th>N6</th><th>Best 4</th><th>11s</th><th>10s</th></tr></thead><tbody>'+(body||'<tr><td colspan="11">No scores yet.</td></tr>')+'</tbody></table></div>'
  +(S.cutTie?'<p class="lkt-warn">Tie for the last shoot-up place. On the night this needs a closest-to-centre arrow. The test page seeds them by name.</p>':'')
  +(ties.length?'<p class="lkt-warn">Tied ranks'+(cutNow()?' inside the top '+n:'')+' ('+ties.map(function(r){return h(r.nm)+' ='+r.rk}).join(', ')+'). For seeding, the test page puts them in name order. On the night a closest-to-centre arrow would split them.</p>':'')
- +'<p class="small muted">No minimum nights. The total is the best 4 scores from the nights shot (or all of them if fewer than four). Shaded = counts, struck through = dropped, — = missed (not a zero). Rank is by total, then 11s on the counting scores, then 10s. '+(cutNow()?'The shoot-up is the top '+cutNow()+'.':'Everyone who shoots on Night 7 is in the shoot-up, seeded by this ladder.')+'</p></div>'}
+ +'<p class="small muted">No minimum nights. The total is the best 4 scores from the nights shot (or all of them if fewer than four). Shaded = counts, struck through = dropped, — = missed (not a zero). Rank is by total, then 11s on the counting scores, then 10s. '+(cutNow()?'The shoot-up is the top '+cutNow()+'.':'Everyone who shoots on Night 7 is in the shoot-up, seeded by this ladder.')+'</p></div>'+potCardHTML()}
 /* ---------- night 7 ---------- */
 function rulesHTML(){return'<details class="card" id="lkt-rules"'+(st.open.rules?' open':'')+'><summary><b>Shoot-up rules used</b> <span class="muted small">· Lingkana night 7 rules (Nate Evans)</span></summary><ul class="tight small">'
  +'<li>Ladder: the lowest seed shoots the next lowest, the winner moves up to the next seed, and so on up to #1 in the final.</li>'+'<li>'+(cutNow()?'Only the top '+cutNow()+' from the League Ladder are in the shoot-up.':'Everyone who shoots on night 7 is in the shoot-up (no top-12 cut this time). Untick anyone who does not turn up under "Who is shooting night 7".')+'</li>'
@@ -58,7 +58,7 @@ function rulesHTML(){return'<details class="card" id="lkt-rules"'+(st.open.rules
  +'<li>Placings: final winner 1st, final loser 2nd. Everyone else finishes on the rung where they lost (lost the first match = last place, and so on).</li>'
  +'<li>Before the ladder: a 150 warm-up, not scored.</li></ul><p class="small muted">Source: Lingkana night 7 match rules from co-host Nate Evans (9 Dec 2026).</p></details>'}
 function n7HTML(){var v=st.ui.view;var head='<div class="card"><h2>Night 7 · '+E.NIGHT7.label+'</h2><ol class="tight small"><li><b>150 warm-up</b> · not scored, no score entry.</li><li><b>Shoot-up ladder</b> · '+(cutNow()?'top '+su().seeds.length+' from the League Ladder':'everyone who shoots on night 7 ('+su().seeds.length+' archers), seeded by the League Ladder')+'.</li></ol></div>';
- if(v=='entry')return entryHTML();if(v=='sheet')return sheetHTML(st.ui.i);return head+rulesHTML()+ladderViewHTML()}
+ if(v=='entry')return winnersHTML()+entryHTML();if(v=='sheet')return winnersHTML()+sheetHTML(st.ui.i);return winnersHTML()+head+rulesHTML()+ladderViewHTML()}
 function seedLbl(x,side){var id=x[side],s=side=='lo'?x.loSeed:x.hiSeed;return id?'#'+s+' '+h(nm(id)):'Winner of match '+x.i}
 function attendHTML(){var rows=lg().rows,ab=st.absent||[],elig=E.seedsFrom(rows,cutNow(),[]).seeds,out=rows.length-rows.filter(function(r){return ab.indexOf(r.id)<0}).length;
  return'<details class="lkt-attend" id="lkt-attend"'+(st.open.attend?' open':'')+'><summary class="small"><b>Who is shooting night 7</b> <span class="muted">· '+S_in(rows,ab)+' of '+rows.length+' in'+(out?' · '+out+' left out':'')+'</span></summary>'
@@ -110,10 +110,26 @@ function entryHTML(){var I=entryInfo(),x=I.x;if(!x){st.ui.view='ladder';return n
  +'<div class="lkt-keys">'+keys+'</div>'
  +'<div class="lkt-row"><button type="button" class="btn ghost" data-act="undo" id="undobtn"'+(I.arrows.length?'':' disabled')+'>Undo</button><button type="button" class="btn next'+(I.full?' lit':'')+'" data-act="next" id="nextbtn"'+(I.full?'':' disabled')+'>Next</button><button type="button" class="btn ghost" data-act="tosheet" id="tosheet">Score sheet</button></div>'
  +'<p class="lkt-msg" role="status">'+h(msg)+'</p><p class="small muted">An uncalled arrow in the dot scores the ring it sits in. Next lights up after the last arrow; only Next moves on.</p></div>'}
+function pot(){return E.prizePot(lg().archers,st.absent,st.pot7!==false)}
+function finalDone(){var L=ladder();return !!(L.length&&L[L.length-1].winnerId)||su().seeds.length==1}
+function potBreakdown(){var p=pot();return'<details class="lkt-potbreak" id="lkt-potbreak"'+(st.open.pot?' open':'')+'><summary class="small">How the pot is made up</summary><table class="lkt-res"><thead><tr><th class="nm">Night</th><th>Shoots</th><th>Total</th></tr></thead><tbody>'
+ +p.nights.map(function(n){return'<tr><td class="nm">Night '+n.w+(n.w==7?' (shoot-up)':'')+'</td><td>'+n.paid+'</td><td>$'+n.total+'</td></tr>'}).join('')
+ +'<tr><td class="nm"><b>Pot</b></td><td><b>'+p.entries+'</b></td><td><b>$'+p.pot+'</b></td></tr></tbody></table>'
+ +'<p class="small muted">$'+p.fee+' per shoot. Nights 1–6: each archer who shot that night. Night 7: the archers ticked in "Who is shooting night 7"'+(st.pot7===false?' (switched off in Test controls)':'')+'. The $25 range fee is paid to the venue and is not in the pot.</p></details>'}
+function winnersHTML(){var p=pot();
+ if(!finalDone())return'<div class="card lkt-winners" id="lkt-winners"><h3>Winners and prizes</h3><p class="small muted" id="lkt-winners-wait">Winners appear when the final is done.</p><p class="small">Pot so far: <b>$'+p.pot+'</b> from '+p.entries+' shoots.</p></div>';
+ var S=su(),L=ladder(),P=E.placings(S.seeds,L),top=[1,2,3].map(function(pl){return P.find(function(x){return x.place==pl})}),prize=[p.first,p.second,p.third],lab=['1st','2nd','3rd'];
+ return'<div class="card lkt-winners" id="lkt-winners"><h3>Night 7 winners and prizes</h3><table class="lkt-res lkt-wintab"><thead><tr><th>Place</th><th class="nm">Archer</th><th>Prize</th></tr></thead><tbody>'
+ +top.map(function(x,k){return x?'<tr data-win="'+(k+1)+'"><td><b>'+lab[k]+'</b></td><td class="nm">'+h(nm(x.id))+'</td><td class="prize">$'+prize[k]+'</td></tr>':''}).join('')
+ +'</tbody></table><p class="small">Pot <b>$'+p.pot+'</b> from '+p.entries+' shoots · split 60 / 30 / 10.</p>'+potBreakdown()+'</div>'}
+function potCardHTML(){var p=pot();
+ return'<div class="card" id="lkt-pot"><span class="small muted">Club pot · display only</span><h3>$'+p.pot+' in the pot</h3><p class="small">'+p.entries+' shoots × $'+p.fee+'.</p>'
+ +'<p>Split 60 / 30 / 10: <b>$'+p.first+'</b> / <b>$'+p.second+'</b> / <b>$'+p.third+'</b></p>'+potBreakdown()+'</div>'}
 function controlsHTML(){var pools=[[0,'All 18 archers'],[10,'Only 10 archers'],[7,'Only 7 archers'],[2,'Only 2 archers']];
  return'<details class="card" id="lkt-controls"'+(st.open.controls?' open':'')+'><summary><b>Test controls</b></summary>'
  +'<p class="small">Archers in the league (to test fewer archers in the shoot-up):</p><select id="poolsel" data-act="pool" aria-label="Archers in the league">'+pools.map(function(p){return'<option value="'+p[0]+'"'+(st.pool==p[0]?' selected':'')+'>'+p[1]+'</option>'}).join('')+'</select>'
  +'<p class="small" style="margin-top:10px">Shoot-up cut:</p><select id="cutsel" aria-label="Shoot-up cut"><option value="0"'+(cutNow()?'':' selected')+'>Everyone who shoots night 7</option><option value="12"'+(cutNow()==12?' selected':'')+'>Top 12 only (future leagues)</option></select>'
+ +'<label class="small lkt-att"><input type="checkbox" id="pot7box"'+(st.pot7!==false?' checked':'')+'> Night 7 shooters add $10 each to the pot</label>'
  +'<div class="lkt-row" style="margin-top:10px"><button type="button" class="btn ghost" data-act="rand" id="randbtn">New random scores</button><button type="button" class="btn ghost" data-act="std" id="stdbtn"'+(st.rs?'':' disabled')+'>Back to standard test scores</button><button type="button" class="btn ghost'+(armed=='resetall'?' armed':'')+'" data-act="resetall" id="resetall">'+(armed=='resetall'?'Tap again to reset everything':'Reset everything')+'</button></div>'
  +'<p class="small muted">'+(st.rs?'Random score set '+st.rs+'.':'Standard test scores (hand-checked).')+' Changing scores or archers reseeds the shoot-up. All 18 names are the Lingkana registered archers. All scores are made-up test scores.</p></details>'}
 /* ---------- actions ---------- */
@@ -144,8 +160,9 @@ function act(a,d){var keepArm=false;msg='';
  if(a=='tab'||a=='open'||a=='score'||a=='gonext'||(a=='next'&&st.ui.view=='sheet')||a=='tosheet'||a=='toladder')try{window.scrollTo(0,0)}catch(e){}}
 root.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||b.disabled||b.tagName=='SELECT')return;act(b.dataset.act,b.dataset)});
 root.addEventListener('change',function(e){if(e.target&&e.target.id=='poolsel'){st.pool=+e.target.value;st.su=null;save();render()}
+ else if(e.target&&e.target.id=='pot7box'){st.pot7=e.target.checked;save();render()}
  else if(e.target&&e.target.id=='cutsel'){st.cut=+e.target.value;st.su=null;save();render()}
  else if(e.target&&e.target.dataset&&e.target.dataset.att){var id=e.target.dataset.att,ab=st.absent=st.absent||[];var k=ab.indexOf(id);if(e.target.checked){if(k>=0)ab.splice(k,1)}else if(k<0)ab.push(id);st.su=null;st.open.attend=true;save();render()}});
-root.addEventListener('toggle',function(e){var t=e.target;if(!t||t.tagName!='DETAILS')return;var k=t.dataset.night?'n'+(t.dataset.night-1):t.id=='lkt-rules'?'rules':t.id=='lkt-seeds'?'seeds':t.id=='lkt-controls'?'controls':t.id=='lkt-attend'?'attend':null;if(k){if(t.open)st.open[k]=true;else delete st.open[k];save()}},true);
+root.addEventListener('toggle',function(e){var t=e.target;if(!t||t.tagName!='DETAILS')return;var k=t.dataset.night?'n'+(t.dataset.night-1):t.id=='lkt-rules'?'rules':t.id=='lkt-seeds'?'seeds':t.id=='lkt-controls'?'controls':t.id=='lkt-attend'?'attend':t.id=='lkt-potbreak'?'pot':null;if(k){if(t.open)st.open[k]=true;else delete st.open[k];save()}},true);
 render();
 })();

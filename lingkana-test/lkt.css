@@ -79,3 +79,13 @@ table.lkt-sheet td:nth-child(2),table.lkt-sheet td:nth-child(5){white-space:nowr
 .lkt-att input{width:22px;height:22px;accent-color:#2563eb}
 .lkt-att.off span{color:var(--muted);text-decoration:line-through}
 
+
+.lkt-winners{border:2px solid #38e1ff;background:linear-gradient(135deg,#0d1f45,#131a26)}
+.lkt-winners h3{color:#38e1ff}
+.lkt-wintab td.prize{font-weight:800;color:#38e1ff;font-size:17px}
+.lkt-wintab tr[data-win="1"] td{font-size:17px}
+.lkt-potbreak{margin-top:8px}
+.lkt-potbreak>summary{cursor:pointer;list-style:none;min-height:30px}
+.lkt-potbreak>summary::-webkit-details-marker{display:none}
+.lkt-potbreak>summary::before{content:"\25B8";color:#38e1ff;margin-right:8px}
+.lkt-potbreak[open]>summary::before{content:"\25BE"}
