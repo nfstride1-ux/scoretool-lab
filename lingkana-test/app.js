@@ -21,9 +21,9 @@ function laterArrows(i){var S=su();return Object.keys(S.M).some(function(j){if(+
 function chip(a,called){if(a==null)return'';var c=a=='12'?'v12':a=='11'?'v11':a=='10'?'v10':a=='M'?'vM':'';return'<span class="ch '+c+(called&&a!='12'?' called':'')+'" title="'+(called?'12 called':'')+'">'+h(a)+'</span>'}
 function tab(id,label){return'<button type="button" role="tab" data-act="tab" data-tab="'+id+'" aria-selected="'+(st.ui.tab==id)+'" id="tab-'+id+'">'+label+'</button>'}
 function fmt(n){return Number(n).toLocaleString('en-AU')}
-function render(){su();var t=st.ui.tab,body=t=='nights'?nightsHTML():t=='ladder'?ladderHTML():n7HTML();
+function render(){su();var t=st.ui.tab,body=t=='nights'?nightsHTML():t=='ladder'?ladderHTML():t=='pot'?potPageHTML():n7HTML();
  root.innerHTML='<header class="lkt-head"><span class="lkt-badge">TEST PAGE</span><h1>Lingkana Indoor League</h1><p class="sub">Lingkana Archery Range, Belmont WA · Lancaster 660 (20 ends of 3, X = 11, 40 cm triangular 3-spot, 18 m). Made-up test scores only. This is not ScoreTool and cannot change any real league scores.</p></header>'
- +'<nav class="lkt-tabs" role="tablist">'+tab('nights','Nights 1–6')+tab('ladder','League Ladder')+tab('n7','Night 7 Shoot-up')+'</nav>'
+ +'<nav class="lkt-tabs" role="tablist">'+tab('nights','Nights 1–6')+tab('ladder','League Ladder')+tab('n7','Night 7 Shoot-up')+tab('pot','Prize Pot')+'</nav>'
  +'<main id="lkt-main">'+body+'</main>'+(t!='n7'||st.ui.view=='ladder'?controlsHTML():'');
 }
 /* ---------- nights ---------- */
@@ -47,7 +47,7 @@ function ladderHTML(){var L=lg(),rows=L.rows,S=E.seedsFrom(rows,cutNow(),st.abse
  +'<thead><tr><th></th><th class="nm">Archer</th><th>N1</th><th>N2</th><th>N3</th><th>N4</th><th>N5</th><th>N6</th><th>Best 4</th><th>11s</th><th>10s</th></tr></thead><tbody>'+(body||'<tr><td colspan="11">No scores yet.</td></tr>')+'</tbody></table></div>'
  +(S.cutTie?'<p class="lkt-warn">Tie for the last shoot-up place. On the night this needs a closest-to-centre arrow. The test page seeds them by name.</p>':'')
  +(ties.length?'<p class="lkt-warn">Tied ranks'+(cutNow()?' inside the top '+n:'')+' ('+ties.map(function(r){return h(r.nm)+' ='+r.rk}).join(', ')+'). For seeding, the test page puts them in name order. On the night a closest-to-centre arrow would split them.</p>':'')
- +'<p class="small muted">No minimum nights. The total is the best 4 scores from the nights shot (or all of them if fewer than four). Shaded = counts, struck through = dropped, — = missed (not a zero). Rank is by total, then 11s on the counting scores, then 10s. '+(cutNow()?'The shoot-up is the top '+cutNow()+'.':'Everyone who shoots on Night 7 is in the shoot-up, seeded by this ladder.')+'</p></div>'+potCardHTML()}
+ +'<p class="small muted">No minimum nights. The total is the best 4 scores from the nights shot (or all of them if fewer than four). Shaded = counts, struck through = dropped, — = missed (not a zero). Rank is by total, then 11s on the counting scores, then 10s. '+(cutNow()?'The shoot-up is the top '+cutNow()+'.':'Everyone who shoots on Night 7 is in the shoot-up, seeded by this ladder.')+'</p></div>'}
 /* ---------- night 7 ---------- */
 function rulesHTML(){return'<details class="card" id="lkt-rules"'+(st.open.rules?' open':'')+'><summary><b>Shoot-up rules used</b> <span class="muted small">· Lingkana night 7 rules (Nate Evans)</span></summary><ul class="tight small">'
  +'<li>Ladder: the lowest seed shoots the next lowest, the winner moves up to the next seed, and so on up to #1 in the final.</li>'+'<li>'+(cutNow()?'Only the top '+cutNow()+' from the League Ladder are in the shoot-up.':'Everyone who shoots on night 7 is in the shoot-up (no top-12 cut this time). Untick anyone who does not turn up under "Who is shooting night 7".')+'</li>'
@@ -56,9 +56,9 @@ function rulesHTML(){return'<details class="card" id="lkt-rules"'+(st.open.rules
  +'<li>Tie after 3 ends: one arrow each, closest to the X (centre) wins. No scored shoot-off arrows.</li>'
  +
  +'<li>Placings: final winner 1st, final loser 2nd. Everyone else finishes on the rung where they lost (lost the first match = last place, and so on).</li>'
- +'<li>Before the ladder: a 150 warm-up, not scored.</li></ul><p class="small muted">Source: Lingkana night 7 match rules from co-host Nate Evans (9 Dec 2026).</p></details>'}
-function n7HTML(){var v=st.ui.view;var head='<div class="card"><h2>Night 7 · '+E.NIGHT7.label+'</h2><ol class="tight small"><li><b>150 warm-up</b> · not scored, no score entry.</li><li><b>Shoot-up ladder</b> · '+(cutNow()?'top '+su().seeds.length+' from the League Ladder':'everyone who shoots on night 7 ('+su().seeds.length+' archers), seeded by the League Ladder')+'.</li></ol></div>';
- if(v=='entry')return winnersHTML()+entryHTML();if(v=='sheet')return winnersHTML()+sheetHTML(st.ui.i);return winnersHTML()+head+rulesHTML()+ladderViewHTML()}
+ +'<li>Before the ladder: a warm-up of 3 ends, not scored.</li></ul><p class="small muted">Source: Lingkana night 7 match rules from co-host Nate Evans (9 Dec 2026).</p></details>'}
+function n7HTML(){var v=st.ui.view;var head='<div class="card"><h2>Night 7 · '+E.NIGHT7.label+'</h2><ol class="tight small"><li><b>Warm-up: 3 ends</b> · not scored, no score entry.</li><li><b>Shoot-up ladder</b> · '+(cutNow()?'top '+su().seeds.length+' from the League Ladder':'everyone who shoots on night 7 ('+su().seeds.length+' archers), seeded by the League Ladder')+'.</li></ol></div>';
+ if(v=='entry')return entryHTML();if(v=='sheet'){var X=ladder()[st.ui.i];return sheetHTML(st.ui.i)+(X&&X.final&&finalDone()?threeWinnersHTML():'')}return head+rulesHTML()+ladderViewHTML()+(finalDone()?threeWinnersHTML():'')}
 function seedLbl(x,side){var id=x[side],s=side=='lo'?x.loSeed:x.hiSeed;return id?'#'+s+' '+h(nm(id)):'Winner of match '+x.i}
 function attendHTML(){var rows=lg().rows,ab=st.absent||[],elig=E.seedsFrom(rows,cutNow(),[]).seeds,out=rows.length-rows.filter(function(r){return ab.indexOf(r.id)<0}).length;
  return'<details class="lkt-attend" id="lkt-attend"'+(st.open.attend?' open':'')+'><summary class="small"><b>Who is shooting night 7</b> <span class="muted">· '+S_in(rows,ab)+' of '+rows.length+' in'+(out?' · '+out+' left out':'')+'</span></summary>'
@@ -112,19 +112,28 @@ function entryHTML(){var I=entryInfo(),x=I.x;if(!x){st.ui.view='ladder';return n
  +'<p class="lkt-msg" role="status">'+h(msg)+'</p><p class="small muted">An uncalled arrow in the dot scores the ring it sits in. Next lights up after the last arrow; only Next moves on.</p></div>'}
 function pot(){return E.prizePot(lg().archers,st.absent,st.pot7!==false)}
 function finalDone(){var L=ladder();return !!(L.length&&L[L.length-1].winnerId)||su().seeds.length==1}
-function potBreakdown(){var p=pot();return'<details class="lkt-potbreak" id="lkt-potbreak"'+(st.open.pot?' open':'')+'><summary class="small">How the pot is made up</summary><table class="lkt-res"><thead><tr><th class="nm">Night</th><th>Shoots</th><th>Total</th></tr></thead><tbody>'
- +p.nights.map(function(n){return'<tr><td class="nm">Night '+n.w+(n.w==7?' (shoot-up)':'')+'</td><td>'+n.paid+'</td><td>$'+n.total+'</td></tr>'}).join('')
- +'<tr><td class="nm"><b>Pot</b></td><td><b>'+p.entries+'</b></td><td><b>$'+p.pot+'</b></td></tr></tbody></table>'
- +'<p class="small muted">$'+p.fee+' per shoot. Nights 1–6: each archer who shot that night. Night 7: the archers ticked in "Who is shooting night 7"'+(st.pot7===false?' (switched off in Test controls)':'')+'. The $25 range fee is paid to the venue and is not in the pot.</p></details>'}
-function winnersHTML(){var p=pot();
- if(!finalDone())return'<div class="card lkt-winners" id="lkt-winners"><h3>Winners and prizes</h3><p class="small muted" id="lkt-winners-wait">Winners appear when the final is done.</p><p class="small">Pot so far: <b>$'+p.pot+'</b> from '+p.entries+' shoots.</p></div>';
- var S=su(),L=ladder(),P=E.placings(S.seeds,L),top=[1,2,3].map(function(pl){return P.find(function(x){return x.place==pl})}),prize=[p.first,p.second,p.third],lab=['1st','2nd','3rd'];
- return'<div class="card lkt-winners" id="lkt-winners"><h3>Night 7 winners and prizes</h3><table class="lkt-res lkt-wintab"><thead><tr><th>Place</th><th class="nm">Archer</th><th>Prize</th></tr></thead><tbody>'
- +top.map(function(x,k){return x?'<tr data-win="'+(k+1)+'"><td><b>'+lab[k]+'</b></td><td class="nm">'+h(nm(x.id))+'</td><td class="prize">$'+prize[k]+'</td></tr>':''}).join('')
- +'</tbody></table><p class="small">Pot <b>$'+p.pot+'</b> from '+p.entries+' shoots · split 60 / 30 / 10.</p>'+potBreakdown()+'</div>'}
-function potCardHTML(){var p=pot();
- return'<div class="card" id="lkt-pot"><span class="small muted">Club pot · display only</span><h3>$'+p.pot+' in the pot</h3><p class="small">'+p.entries+' shoots × $'+p.fee+'.</p>'
- +'<p>Split 60 / 30 / 10: <b>$'+p.first+'</b> / <b>$'+p.second+'</b> / <b>$'+p.third+'</b></p>'+potBreakdown()+'</div>'}
+function topThree(){var S=su(),L=ladder(),P=E.placings(S.seeds,L);return [1,2,3].map(function(pl){return P.find(function(x){return x.place==pl})})}
+function potLink(){return'<button type="button" class="lkt-link" data-act="tab" data-tab="pot" id="gotopot">See results and winnings on the Prize Pot</button>'}
+/* Night 7: only the 3 winners' names, no money, at the bottom once the final is done */
+function threeWinnersHTML(){if(!finalDone())return'';var top=topThree(),lab=['1st','2nd','3rd'];
+ return'<div class="card lkt-threewin" id="lkt-threewin"><h3>Winners</h3><ol class="lkt-threelist">'+top.map(function(x,k){return x?'<li data-win="'+(k+1)+'"><b>'+lab[k]+'</b> <span>'+h(nm(x.id))+'</span></li>':''}).join('')+'</ol><p class="small">'+potLink()+'</p></div>'}
+/* Prize Pot tab, laid out like the real Lingkana Prize Pot page (lingkana.js lkPotView) */
+function potPageHTML(){var p=pot(),done=finalDone();
+ var rows=p.nights.map(function(n){var d=n.w<=6?E.NIGHTS[n.w-1][1]:E.NIGHT7.label;return'<tr data-potnight="'+n.w+'"><td>N'+n.w+' <span class="muted small">· '+h(d.replace(/^Wed /,''))+'</span></td><td>'+n.paid+'</td><td>$'+n.total+'</td></tr>'}).join('')
+  +'<tr class="lkt-pottot"><td><b>Pot</b></td><td><b>'+p.entries+'</b></td><td><b>$'+p.pot+'</b></td></tr>';
+ var res;
+ if(!done)res='<p class="small muted" id="lkt-pot-wait">Winners appear when the final is done.</p>';
+ else{var top=topThree(),prize=[p.first,p.second,p.third],lab=['1st','2nd','3rd'];
+  res='<table class="lkt-res lkt-wintab" id="lkt-potwins"><thead><tr><th>Place</th><th class="nm">Archer</th><th>Winnings</th></tr></thead><tbody>'
+  +top.map(function(x,k){return x?'<tr data-win="'+(k+1)+'"><td><b>'+lab[k]+'</b></td><td class="nm">'+h(nm(x.id))+'</td><td class="prize">$'+prize[k]+'</td></tr>':''}).join('')+'</tbody></table>'}
+ return'<div class="card lk-potview" id="lkt-potview"><span class="lkt-kicker">Prize Pot</span>'
+ +'<h2 class="lkt-potamt" id="lkt-potamt">$'+p.pot+' in the pot</h2>'
+ +'<p>Live split 60 / 30 / 10: <b>$'+p.first+'</b> / <b>$'+p.second+'</b> / <b>$'+p.third+'</b>.</p>'
+ +'<p class="small">'+p.entries+' shoots × $'+p.fee+'.</p>'
+ +'<p class="small muted">The $25 range fee is paid to the venue and is not in this pot. Night 7 also puts $'+p.fee+' into the pot.'+(st.pot7===false?' (Night 7 is switched off in Test controls.)':'')+'</p>'
+ +'<table class="lkt-res" id="lkt-potnights"><thead><tr><th class="nm">Night</th><th>Shoots</th><th>Total</th></tr></thead><tbody>'+rows+'</tbody></table>'
+ +'<p class="small muted">$'+p.fee+' per shoot. Nights 1–6: each archer who shot that night. Night 7: the archers ticked in "Who is shooting night 7" on the Night 7 tab.</p></div>'
+ +'<div class="card lkt-winners" id="lkt-potresults"><h3>Results and winnings</h3>'+res+'</div>'}
 function controlsHTML(){var pools=[[0,'All 18 archers'],[10,'Only 10 archers'],[7,'Only 7 archers'],[2,'Only 2 archers']];
  return'<details class="card" id="lkt-controls"'+(st.open.controls?' open':'')+'><summary><b>Test controls</b></summary>'
  +'<p class="small">Archers in the league (to test fewer archers in the shoot-up):</p><select id="poolsel" data-act="pool" aria-label="Archers in the league">'+pools.map(function(p){return'<option value="'+p[0]+'"'+(st.pool==p[0]?' selected':'')+'>'+p[1]+'</option>'}).join('')+'</select>'

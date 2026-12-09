@@ -89,3 +89,21 @@ table.lkt-sheet td:nth-child(2),table.lkt-sheet td:nth-child(5){white-space:nowr
 .lkt-potbreak>summary::-webkit-details-marker{display:none}
 .lkt-potbreak>summary::before{content:"\25B8";color:#38e1ff;margin-right:8px}
 .lkt-potbreak[open]>summary::before{content:"\25BE"}
+
+/* four tabs fit at 390px */
+.lkt-tabs{gap:5px}
+.lkt-tabs button{min-width:0;line-height:1.15;overflow-wrap:anywhere}
+@media (max-width:480px){.lkt-tabs{gap:4px}.lkt-tabs button{font-size:12px;padding:6px 2px}}
+/* Prize Pot tab, like the real Lingkana Prize Pot page */
+.lk-potview{border:2px solid var(--neon);background:linear-gradient(135deg,#0d1f45,#131a26)}
+.lkt-kicker{display:block;font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--neon);margin-bottom:4px}
+.lkt-potamt{font-size:28px;font-weight:800;margin:0 0 8px}
+table.lkt-res tr.lkt-pottot td{border-top:2px solid var(--neon)}
+.lkt-threewin{border:2px solid var(--neon)}
+.lkt-threewin h3{color:var(--neon)}
+ol.lkt-threelist{list-style:none;margin:0 0 8px;padding:0}
+ol.lkt-threelist li{display:flex;gap:12px;align-items:baseline;padding:8px 4px;border-bottom:1px solid var(--line);font-size:17px}
+ol.lkt-threelist li b{color:var(--neon);min-width:34px}
+
+#lkt-potnights th.nm,#lkt-potnights td:first-child{text-align:left}
+#lkt-potnights td:first-child .muted{margin-left:4px}
